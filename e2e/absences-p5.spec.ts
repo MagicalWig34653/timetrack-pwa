@@ -127,6 +127,8 @@ test('calendar tiles are coloured by working day, free day and absence', async (
 	await expect.poll(() => state('2026-07-14')).toBe('work');
 	expect(await state('2026-07-11')).toBe('free'); // Saturday
 	expect(await state('2026-07-08')).toBe('vacation_booked');
+	// the legends sit in the collapsed "Legende und Filter" disclosure (same as e2e-mock/absences-p5.spec.ts)
+	await page.getByTestId('calendar-legends').locator('summary').click();
 	await expect(page.getByTestId('tile-legend').getByRole('listitem')).toHaveCount(6);
 });
 
