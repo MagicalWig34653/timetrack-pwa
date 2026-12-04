@@ -240,6 +240,9 @@ async function receiptJpeg(page: Page): Promise<Buffer> {
 	return Buffer.from(bytes);
 }
 
+const pdfViewerShown = (page: Page) =>
+	page.frames().some((f) => f.url().startsWith('chrome-extension://')) && !page.frames().some((f) => f.url().startsWith('chrome-error://'));
+
 test('CSP: preview of uploaded PDF and image under the enforced production policy, no violations', async ({}, testInfo) => {
 	const { page, context } = alice;
 	// The shell is served by the backend with the strict policy (hashes for the inline scripts), not report-only.
@@ -305,8 +308,9 @@ test('CSP: preview of uploaded PDF and image under the enforced production polic
 
 		await section.getByRole('button', { name: 'Arbeitsunfaehigkeit.pdf ansehen' }).click();
 		await expect(dialog.getByTestId('preview-pdf')).toHaveAttribute('src', /^blob:/);
-		// The browser's PDF viewer took over the blob: document; a frame blocked by frame-src would be an error page instead.
-		await expect(page.frameLocator('[data-testid="preview-pdf"]').locator('embed[type="application/pdf"]')).toBeAttached();
+		// Chromium's PDF viewer (an extension frame) took over the blob: document; a frame blocked by frame-src would be
+		// a chrome-error:// page instead.
+		await expect.poll(() => pdfViewerShown(page)).toBe(true);
 		await page.waitForTimeout(1500); // let the viewer paint the page before the screenshot
 		await page.screenshot({ path: testInfo.outputPath(`preview-pdf-${variant.label}.png`) });
 		if (variant.label === 'desktop-light') {
@@ -314,7 +318,7 @@ test('CSP: preview of uploaded PDF and image under the enforced production polic
 			const [tab] = await Promise.all([page.waitForEvent('popup'), dialog.getByTestId('preview-new-tab').click()]);
 			await tab.waitForLoadState();
 			expect(tab.url()).toMatch(/^blob:/);
-			await expect(tab.locator('embed[type="application/pdf"]')).toBeAttached();
+			await expect.poll(() => pdfViewerShown(tab)).toBe(true);
 			await tab.close();
 		}
 		await page.keyboard.press('Escape');
