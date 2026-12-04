@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { samplePdf, samplePng } from '../mock/sample-files';
 import { apiCall as api, apiDownload, apiUpload, newActor as baseActor, registerViaInvite, type Actor } from './helpers';
@@ -253,6 +254,7 @@ test('CSP: preview of uploaded PDF and image under the enforced production polic
 	// Every policy violation of every document in this context (page, blob: frames, new tabs) and every CSP console line.
 	const violations: string[] = [];
 	const consoleLines: string[] = [];
+	const consoleLog: string[] = []; // the whole console of the run, written to console.txt next to the screenshots
 	await context.exposeFunction('__cspViolation', (entry: string) => violations.push(entry));
 	await context.addInitScript(() => {
 		document.addEventListener('securitypolicyviolation', (e) => {
@@ -262,6 +264,7 @@ test('CSP: preview of uploaded PDF and image under the enforced production polic
 	});
 	const watch = (p: Page) =>
 		p.on('console', (m) => {
+			consoleLog.push(`[${m.type()}] ${p.url().slice(0, 40)} ${m.text()}`);
 			if (/content.security.policy|refused to/i.test(m.text())) consoleLines.push(m.text());
 		});
 	watch(page);
@@ -333,6 +336,10 @@ test('CSP: preview of uploaded PDF and image under the enforced production polic
 		await expect(dialog).toBeHidden();
 	}
 
+	writeFileSync(
+		testInfo.outputPath('console.txt'),
+		[`CSP of the shell: ${shell.headers()['content-security-policy']}`, `securitypolicyviolation events: ${violations.length}`, `console lines (${consoleLog.length}):`, ...consoleLog].join('\n') + '\n'
+	);
 	expect(violations).toEqual([]);
 	expect(consoleLines).toEqual([]);
 	// Control: the recorder does see a violation of this very policy, so the empty lists above are meaningful.
