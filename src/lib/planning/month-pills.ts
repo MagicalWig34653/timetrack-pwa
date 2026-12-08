@@ -1,5 +1,5 @@
 import type { Absence, PlanMode } from '#lib/api/types.js';
-import type { DayInfo } from './calendar.js';
+import { holidayKey, type DayInfo } from './calendar.js';
 
 /**
  * Pills of one month cell (U1): compact coloured labels for absences, holidays and the plan kind. Multi-day absences are
@@ -58,7 +58,7 @@ export function monthPills(info: DayInfo, hidden: Set<string>, labels: PillLabel
 	if (!hidden.has('holiday')) {
 		for (const h of info.holidays) {
 			const half = h.companyTreatment === 'half';
-			all.push({ key: `h-${h.name}-${h.startDate}`, kind: 'holiday', label: h.name, continuesLeft: false, continuesRight: false, open: false, half, treatment: h.companyTreatment, nameText: half ? `${h.name} ½ ${labels.holidayHint(h.name, 'half')}`.replace(/\s+/g, ' ') : h.name });
+			all.push({ key: `h-${holidayKey(h)}`, kind: 'holiday', label: h.name, continuesLeft: false, continuesRight: false, open: false, half, treatment: h.companyTreatment, nameText: half ? `${h.name} ½ ${labels.holidayHint(h.name, 'half')}`.replace(/\s+/g, ' ') : h.name });
 		}
 	}
 	// Tracked time on a vacation/sick/holiday day stays visible (ADR-0034): it counts as overtime, so the cell must not hide it.
@@ -68,7 +68,7 @@ export function monthPills(info: DayInfo, hidden: Set<string>, labels: PillLabel
 		all.push({ key: 'worked', kind: 'worked', label, continuesLeft: false, continuesRight: false, open: false, half: false, nameText: label });
 	}
 	if (!hidden.has('school_holiday')) {
-		for (const h of info.schoolHolidays) all.push({ key: `s-${h.name}-${h.startDate}`, kind: 'school_holiday', label: h.name, continuesLeft: false, continuesRight: false, open: false, half: false, nameText: h.name });
+		for (const h of info.schoolHolidays) all.push({ key: `s-${holidayKey(h)}`, kind: 'school_holiday', label: h.name, continuesLeft: false, continuesRight: false, open: false, half: false, nameText: h.name });
 	}
 	if (info.plan && !hidden.has('plan')) {
 		const label = labels.plan(info.plan.mode);

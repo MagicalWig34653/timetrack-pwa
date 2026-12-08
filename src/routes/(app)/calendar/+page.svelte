@@ -15,7 +15,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
 	import { holidayHint } from '#lib/planning/company-days.js';
-	import { addMonths, covers, dayInfo, dayWorkState, monthGrid, weekOf, yearsOf, type DayInfo } from '#lib/planning/calendar.js';
+	import { addMonths, covers, dayInfo, dayWorkState, mergeHolidays, monthGrid, weekOf, yearsOf, type DayInfo } from '#lib/planning/calendar.js';
 	import { findConflicts, hasBlocking, severityByDate, type ConflictContext } from '#lib/planning/conflicts.js';
 	import type { DialogResult, DialogSeed } from '#lib/planning/dialog.js';
 	import { previewRange, type DragOp } from '#lib/planning/drag.js';
@@ -137,7 +137,7 @@
 			// Without work models Monday to Friday count as working days.
 			api.listWorkModels().catch(() => [] as WorkModel[])
 		]);
-		return { holidays: h.flat(), absences: a, plan: p, days: d, places: pl.filter((x) => !x.archived), models: wm };
+		return { holidays: mergeHolidays(h), absences: a, plan: p, days: d, places: pl.filter((x) => !x.archived), models: wm };
 	}
 
 	function apply(b: Bundle) {
