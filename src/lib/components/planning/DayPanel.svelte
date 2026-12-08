@@ -6,7 +6,7 @@
 	import { Card, CardContent, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
 	import HolidayBadge from '#lib/components/week/HolidayBadge.svelte';
 	import { errorMessage, t } from '#lib/i18n/index.js';
-	import type { DayInfo } from '#lib/planning/calendar.js';
+	import { holidayKey, type DayInfo } from '#lib/planning/calendar.js';
 	import { absenceKindLabel, absenceStatusHint, planModeLabel } from '#lib/planning/labels.js';
 	import { formatDateLong, formatDateNumeric } from '#lib/time/dates.js';
 	import { timeDisplay } from '#lib/time/display.svelte.js';
@@ -78,11 +78,11 @@
 		{#if error}<Alert variant="destructive">{error}</Alert>{/if}
 
 		<dl class="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-			{#each info.holidays as holiday (holiday.name + holiday.startDate)}
+			{#each info.holidays as holiday (holidayKey(holiday))}
 				<dt class="text-muted-foreground">{t('calendar.holiday')}</dt>
 				<dd data-testid="panel-holiday" data-treatment={holiday.companyTreatment ?? undefined}>{#if holiday.companyTreatment}<HolidayBadge name={holiday.name} treatment={holiday.companyTreatment} testid="panel-holiday-badge" />{:else}{holiday.name}{/if}</dd>
 			{/each}
-			{#each info.schoolHolidays as holiday (holiday.name + holiday.startDate)}
+			{#each info.schoolHolidays as holiday (holidayKey(holiday))}
 				<dt class="text-muted-foreground">{t('calendar.school_holiday')}</dt>
 				<dd class="flex flex-wrap items-center gap-2">
 					<span>{holiday.name} ({formatDateNumeric(holiday.startDate)}–{formatDateNumeric(holiday.endDate)})</span>

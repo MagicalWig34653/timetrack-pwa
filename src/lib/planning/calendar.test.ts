@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Absence } from '#lib/api/types.js';
-import { addMonths, type CalendarData, dayInfo, dayWorkState, modelOn, formatDayMonth, lastOfMonth, monthGrid, parseDayMonth, yearsOf } from './calendar.js';
+import { addMonths, type CalendarData, dayInfo, dayWorkState, mergeHolidays, modelOn, formatDayMonth, lastOfMonth, monthGrid, parseDayMonth, yearsOf } from './calendar.js';
 
 const absence = (extra: Partial<Absence>): Absence => ({ id: 'a', version: 1, countedHalfDays: 2, kind: 'vacation', startDate: '2026-10-05', endDate: '2026-10-07', status: 'approved', ...extra });
 
@@ -83,5 +83,16 @@ describe('dayWorkState', () => {
 		expect(state('2026-10-19', { absences: a({ kind: 'other' }) })).toBe('absence');
 		expect(state('2026-10-24', { absences: a({ startDate: '2026-10-24', endDate: '2026-10-24' }) })).toBe('vacation_booked');
 		expect(state('2026-10-19', { absences: a({ status: 'rejected' }) })).toBe('work');
+	});
+});
+
+describe('holidays of several years', () => {
+	const entry = (id: string | null, name: string, startDate: string) => ({ id, name, startDate, endDate: startDate, kind: 'holiday' as const, source: id ? ('custom' as const) : ('builtin' as const) });
+
+	it('keeps an entry listed by two years once and distinct entries apart', () => {
+		const span = entry('a', 'Winterferien', '2032-12-27');
+		const twin = entry('b', 'Winterferien', '2032-12-27');
+		const builtin = entry(null, 'Neujahr', '2033-01-01');
+		expect(mergeHolidays([[span, twin], [span, builtin, { ...builtin }]])).toEqual([span, twin, builtin]);
 	});
 });

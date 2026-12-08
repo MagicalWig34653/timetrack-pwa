@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/index.js';
 	import { holidayHint } from '#lib/planning/company-days.js';
-	import type { DayInfo } from '#lib/planning/calendar.js';
+	import { holidayKey, type DayInfo } from '#lib/planning/calendar.js';
 	import { ABSENCE_CLASSES, absenceKindLabel, absenceStatusHint, HOLIDAY_CLASS, PLAN_CLASSES, planModeLabel, SCHOOL_HOLIDAY_CLASS } from '#lib/planning/labels.js';
 	import { timeDisplay } from '#lib/time/display.svelte.js';
 	import { listsBlocks } from '#lib/week/plan-blocks.js';
@@ -15,12 +15,12 @@
 
 <span class="flex min-w-0 flex-col gap-0.5 {text}" aria-hidden={decorative ? 'true' : undefined}>
 	{#if !hidden.has('holiday')}
-		{#each info.holidays as holiday (holiday.name + holiday.startDate)}
+		{#each info.holidays as holiday (holidayKey(holiday))}
 			<span class="{chip} {HOLIDAY_CLASS} {holiday.companyTreatment === 'half' ? 'border border-dashed border-current' : ''}" data-chip="holiday" data-treatment={holiday.companyTreatment ?? undefined} title={holidayHint(holiday.name, holiday.companyTreatment)}>{holiday.name}{#if holiday.companyTreatment === 'half'}<span aria-hidden="true"> ½</span><span class="sr-only">, {holidayHint(holiday.name, 'half')}</span>{/if}</span>
 		{/each}
 	{/if}
 	{#if !hidden.has('school_holiday')}
-		{#each info.schoolHolidays as holiday (holiday.name + holiday.startDate)}
+		{#each info.schoolHolidays as holiday (holidayKey(holiday))}
 			<span class="{chip} {SCHOOL_HOLIDAY_CLASS}" data-chip="school-holiday">{holiday.name}</span>
 		{/each}
 	{/if}

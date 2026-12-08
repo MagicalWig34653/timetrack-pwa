@@ -115,3 +115,11 @@ export function dayWorkState(info: DayInfo, models: ModelLike[]): DayWorkState {
 	if (model?.dailyTargetSeconds?.[String(weekday)] === 0) return 'free';
 	return 'work';
 }
+
+/** Joins the holiday lists of several years: an entry that spans New Year is listed by both of them. */
+export const mergeHolidays = (lists: CalendarDay[][]): CalendarDay[] => [
+	...new Map(lists.flat().map((h) => [holidayKey(h), h])).values()
+];
+
+/** Identity of a holiday entry; built-in days have no id. */
+export const holidayKey = (h: CalendarDay): string => h.id ?? `${h.kind} ${h.name} ${h.startDate}`;
