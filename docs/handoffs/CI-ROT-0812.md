@@ -6,7 +6,7 @@
   liegen (ab 07.12. über Neujahr). Das echte Backend filtert genauso, also auch für Nutzer relevant.
 - Behebung: `mergeHolidays` und `holidayKey` in `src/lib/planning/calendar.ts` (auch für zweimal angelegte Einträge).
 - Tests: `e2e-mock/calendar-newyear.spec.ts` (vorher rot), Unit-Test in `calendar.test.ts`.
-- Lokal: check, Unit (1451 vor dem Zusatz-Schlüssel und danach), Mock-E2E grün; PWA-E2E 12 grün, der Web-Push-Spec
+- Lokal: check, Unit (1451), Mock-E2E grün; PWA-E2E 12 grün, der Web-Push-Spec
   scheitert auf diesem Mac und ist in CI grün.
 - Offen: optionaler Job „Playwright (real backend)“ seit Wochen rot (am 07.12.: mcp, modules, profile, stage1, stage2-time,
   stage3-planning, worktime), vermutlich Testdrift; eigene Aufgabe wert.
