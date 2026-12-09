@@ -63,3 +63,23 @@ for (const view of ['grid', 'list'] as const) {
 		await context.close();
 	});
 }
+
+// A past day with a plan but nothing recorded and today without a record after its plan started name where their value comes from.
+for (const view of ['grid', 'list'] as const) {
+	test(`${view}: nothing recorded, plan visible: past days say "erfasst 0:00", today "noch Plan"`, async ({ browser, request }) => {
+		const { page, context } = await openScenario(browser, request, { colorScheme: 'light', viewport: { width: 1280, height: 1000 }, idle: true });
+		await gotoPlan(page, view);
+		const value = (date: string) => page.getByTestId(view === 'grid' ? `day-plan-${date}` : `plan-hours-${date}`);
+		for (const date of [monday, addDays(monday, 1)]) {
+			await expect(value(date)).toHaveAttribute('data-source', 'recorded');
+			await expect(value(date)).toContainText('0:00');
+			await expect(view === 'grid' ? value(date) : value(date).locator('..')).toContainText('erfasst');
+		}
+		await expect(value(wednesday)).toHaveAttribute('data-source', 'remaining');
+		await expect(view === 'grid' ? value(wednesday) : value(wednesday).locator('..')).toContainText('noch Plan');
+		await expect(value(addDays(monday, 3))).toHaveAttribute('data-source', 'plan');
+		// the labelled values still add up to the week sum
+		expect(await daysSum(page, view)).toBe((await totalPlanned(page))!);
+		await context.close();
+	});
+}

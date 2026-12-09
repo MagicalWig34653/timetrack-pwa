@@ -29,3 +29,19 @@ it('a future day and a list without recorded data show the plan as before', () =
 	expect(screen.getByTestId('plan-hours-2036-05-15')).toHaveAttribute('data-source', 'plan');
 	expect(screen.getByTestId('plan-hours-2036-05-15').parentElement).not.toHaveTextContent('erfasst');
 });
+
+it('a past day with a plan but nothing recorded says recorded 0:00, today before any record says what is still ahead', () => {
+	const none: WeekActuals = { today: '2036-05-14', nowMinutes: 600, secondsByDate: { '2036-05-12': 0, '2036-05-14': 0 } };
+	render(PlanRow, { day: day('2036-05-12', 1), draft: planned('2036-05-12'), recorded: none, onmode: noop, onchange: noop });
+	const past = screen.getByTestId('plan-hours-2036-05-12');
+	expect(past).toHaveTextContent('0:00');
+	expect(past.parentElement).toHaveTextContent('erfasst');
+	expect(past).toHaveAttribute('data-source', 'recorded');
+	expect(past.getAttribute('aria-label')).toMatch(/^erfasst 0:00/i);
+	render(PlanRow, { day: day('2036-05-14', 3), draft: planned('2036-05-14'), recorded: none, onmode: noop, onchange: noop });
+	const today = screen.getByTestId('plan-hours-2036-05-14');
+	expect(today).toHaveTextContent('6:00'); // 10:00-16:00 still ahead
+	expect(today.parentElement).toHaveTextContent('noch Plan');
+	expect(today).toHaveAttribute('data-source', 'remaining');
+	expect(today.getAttribute('aria-label')).toMatch(/^noch Plan 6:00/i);
+});

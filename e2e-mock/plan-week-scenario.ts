@@ -21,6 +21,8 @@ const today = berlinToday();
 export const wednesday = addDays(today, ((3 - weekday(today) + 7) % 7) || 7);
 export const monday = addDays(wednesday, -2);
 export const NOW = `${wednesday}T06:30:00Z`;
+/** Idle scenario: nothing recorded, plan Mon-Fri 08:00-16:00, the clock stands after the start of today's plan. */
+export const NOW_IDLE = `${wednesday}T08:30:00Z`;
 export const weekDates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 
 export async function call(page: Page, method: string, path: string, body?: unknown) {
@@ -31,11 +33,20 @@ export async function call(page: Page, method: string, path: string, body?: unkn
 }
 
 /** Fresh mock, signed-in admin, clocks pinned, recorded time and plan of the scenario written. */
-export async function openScenario(browser: import('@playwright/test').Browser, request: import('@playwright/test').APIRequestContext, options: { colorScheme: 'light' | 'dark'; viewport: { width: number; height: number } }) {
+export async function openScenario(browser: import('@playwright/test').Browser, request: import('@playwright/test').APIRequestContext, options: { colorScheme: 'light' | 'dark'; viewport: { width: number; height: number }; idle?: boolean }) {
 	expect((await request.post('/__test/reset')).status()).toBe(204); // every test starts from a clean mock
 	const { page, context } = await loginAsAdmin(browser, options);
-	await page.clock.install({ time: Date.parse(NOW) });
-	expect((await page.request.post('/__test/clock', { data: { now: NOW } })).status()).toBe(204);
+	const clockNow = options.idle ? NOW_IDLE : NOW;
+	await page.clock.install({ time: Date.parse(clockNow) });
+	expect((await page.request.post('/__test/clock', { data: { now: clockNow } })).status()).toBe(204);
+	if (options.idle) {
+		// nothing recorded at all; Mon to Fri planned 08:00-16:00 (past days without a record, today after its start)
+		await call(page, 'PUT', `/plan/weeks/${isoWeek(monday)}`, {
+			replace: true,
+			days: [0, 1, 2, 3, 4].map((n) => addDays(monday, n)).map((date) => ({ date, mode: 'office', blocks: [{ start: '08:00', end: '16:00', kind: 'office', placeId: null, note: null }] }))
+		});
+		return { page, context };
+	}
 	// Mon and Tue: worked 9:00 (08:00-17:00 Berlin), nothing planned
 	for (const day of [monday, addDays(monday, 1)]) await call(page, 'POST', '/time/segments', { kind: 'work', startedAt: `${day}T07:00:00Z`, endedAt: `${day}T16:00:00Z` });
 	// today (Wed): 2:00 recorded before "now"

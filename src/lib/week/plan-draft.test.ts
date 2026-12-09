@@ -252,10 +252,19 @@ describe('totals and request', () => {
 			const actuals = { today: WED, nowMinutes: 600, secondsByDate: { ...worked, [WED]: 7_200, [date(3)]: 0 } };
 			expect(daySource(drafts()[0], actuals)).toBe('recorded');
 			expect(daySource(drafts()[2], actuals)).toBe('mixed');
-			expect(daySource(drafts()[2], { ...actuals, secondsByDate: { ...actuals.secondsByDate, [WED]: 0 } })).toBe('plan');
+			expect(daySource(drafts()[2], { ...actuals, secondsByDate: { ...actuals.secondsByDate, [WED]: 0 } })).toBe('remaining'); // plan started, nothing recorded
+			expect(daySource(drafts()[2], { ...actuals, nowMinutes: 420, secondsByDate: { ...actuals.secondsByDate, [WED]: 0 } })).toBe('plan'); // plan not started yet
 			expect(daySource(drafts()[3], actuals)).toBe('plan'); // future
 			expect(daySource(drafts()[0], undefined)).toBe('plan'); // nothing recorded known
 			expect(daySource(drafts()[0], { ...actuals, secondsByDate: {} })).toBe('plan'); // week not loaded
+		});
+		it('a past day with a plan but nothing recorded is named recorded (0:00); without a plan it stays a plain empty day', () => {
+			const actuals = { today: WED, nowMinutes: 600, secondsByDate: { ...worked, [date(0)]: 0, [date(1)]: 0 } };
+			const d = drafts();
+			d[0] = plan(0, '08:00', '16:00');
+			expect(countedDaySeconds(d[0], plannedSecondsOf(d[0]) ?? 0, actuals)).toBe(0);
+			expect(daySource(d[0], actuals)).toBe('recorded');
+			expect(daySource(d[1], actuals)).toBe('plan'); // no plan, nothing recorded
 		});
 		it('the day values add up to the week sum (list rows and grid heads use the same rule)', () => {
 			const actuals = { today: WED, nowMinutes: 600, secondsByDate: { ...worked, [WED]: 7_200 } };

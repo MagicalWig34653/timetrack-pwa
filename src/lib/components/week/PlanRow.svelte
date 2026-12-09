@@ -8,6 +8,7 @@
 	import { formatDateNumeric } from '#lib/time/dates.js';
 	import { timeDisplay } from '#lib/time/display.svelte.js';
 	import { weekdayLabel } from '#lib/time/labels.js';
+	import { daySourceKeys } from '#lib/week/day-source-text.js';
 	import { type DayDraft, type DraftBlock, type DraftMode, draftProblem, MAX_BLOCKS, newBlock, countedDaySeconds, daySource, planHintsOfDay, plannedSecondsOf, spanOf, STEP_MINUTES, type WeekActuals } from '#lib/week/plan-draft.js';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
@@ -73,7 +74,7 @@
 	const planned = $derived(plannedSecondsOf(draft));
 	// what the day adds to the week sum, and where that value comes from
 	const counted = $derived(countedDaySeconds(draft, planned ?? 0, recorded));
-	const source = $derived(counted > 0 ? daySource(draft, recorded) : 'plan');
+	const source = $derived(daySource(draft, recorded));
 	const id = (name: string) => `plan-${name}-${day.date}`;
 	const label = 'text-xs text-muted-foreground lg:sr-only';
 	const markFor = (block: NonNullable<PlanWeekDay['blockedBy']>) => (block === 'holiday' ? 'holiday' : block);
@@ -142,15 +143,15 @@
 		{/if}
 
 		<div class="{source === 'plan' ? hideOnPhone : ''} flex flex-col gap-1">
-			<span class={label}>{source === 'plan' ? t('weekplan.planned_hours') : t(source === 'recorded' ? 'wg.recorded' : 'wg.recorded_plus_plan')}</span>
+			<span class={label}>{source === 'plan' ? t('weekplan.planned_hours') : t(daySourceKeys[source].label)}</span>
 			<p
-				class="flex h-10 items-center text-[17px] font-semibold tabular-nums {counted ? '' : 'text-muted-foreground'}"
+				class="flex h-10 items-center text-[17px] font-semibold tabular-nums {counted || source !== 'plan' ? '' : 'text-muted-foreground'}"
 				data-testid="plan-hours-{day.date}"
 				data-source={source}
-				title={source === 'plan' ? undefined : t(source === 'recorded' ? 'wg.recorded_title' : 'wg.mixed_title')}
-				aria-label="{source === 'plan' ? t('weekplan.planned_hours') : t(source === 'recorded' ? 'wg.recorded' : 'wg.recorded_plus_plan')} {counted ? timeDisplay.duration(counted) : '0:00'}"
+				title={source === 'plan' ? undefined : t(daySourceKeys[source].title)}
+				aria-label="{source === 'plan' ? t('weekplan.planned_hours') : t(daySourceKeys[source].label)} {counted ? timeDisplay.duration(counted) : '0:00'}"
 			>
-				{#if source !== 'plan'}<span class="mr-1.5 whitespace-nowrap text-xs font-medium text-muted-foreground max-lg:hidden">{t(source === 'recorded' ? 'wg.recorded' : 'wg.recorded_plus_plan')}</span>{/if}{counted ? timeDisplay.duration(counted) : '–'}
+				{#if source !== 'plan'}<span class="mr-1.5 whitespace-nowrap text-xs font-medium text-muted-foreground max-lg:hidden">{t(daySourceKeys[source].label)}</span>{/if}{counted || source !== 'plan' ? timeDisplay.duration(counted) : '–'}
 			</p>
 		</div>
 

@@ -30,6 +30,7 @@
 	} from '#lib/week/grid.js';
 	import { type BlockId, blocksOf, type Brush, moveBlocks, neighbourBounds, parseBlockId, rangeAt } from '#lib/week/grid-edit.js';
 	import type { DayIssue } from '#lib/week/limits.js';
+	import { daySourceKeys } from '#lib/week/day-source-text.js';
 	import { countedDaySeconds, type DayDraft, daySource, type DraftBlock, plannedSecondsOf, type WeekActuals, type WindowSuggestion } from '#lib/week/plan-draft.js';
 	import BlockKindIcon from './BlockKindIcon.svelte';
 	import AlertTriangle from '@lucide/svelte/icons/triangle-alert';
@@ -645,8 +646,8 @@
 						<span class="wg-dn" aria-label={formatDateNumeric(day.date)}>{Number(day.date.slice(8))}</span>
 						<button type="button" class="wg-add" data-nodrag onclick={() => onadd(day.date)} aria-label={t('wg.add_day', { day: weekdayLabel(day.weekday) })} data-testid="add-{day.date}"><Plus class="size-3.5" /></button>
 					</div>
-					<div class="wg-sum" aria-label={t(planned > 0 && source === 'recorded' ? 'wg.day_sum_recorded' : planned > 0 && source === 'mixed' ? 'wg.day_sum_mixed' : 'wg.day_sum', { plan: timeDisplay.duration(planned), target: timeDisplay.duration(day.targetSeconds) })}>
-						<span class="wg-plan" data-testid="day-plan-{day.date}" data-source={source} title={planned > 0 && source !== 'plan' ? t(source === 'recorded' ? 'wg.recorded_title' : 'wg.mixed_title') : undefined}>{#if planned > 0 && source !== 'plan'}<span class="wg-rec">{t(source === 'recorded' ? 'wg.recorded' : 'wg.recorded_plus_plan')}</span>{/if}{planned > 0 ? timeDisplay.duration(planned) : '–'}</span>
+					<div class="wg-sum" aria-label={t(source === 'plan' ? 'wg.day_sum' : daySourceKeys[source].sum, { plan: timeDisplay.duration(planned), target: timeDisplay.duration(day.targetSeconds) })}>
+						<span class="wg-plan" data-testid="day-plan-{day.date}" data-source={source} title={source === 'plan' ? undefined : t(daySourceKeys[source].title)}>{#if source !== 'plan'}<span class="wg-rec">{t(daySourceKeys[source].label)}</span>{/if}{planned > 0 || source !== 'plan' ? timeDisplay.duration(planned) : '–'}</span>
 						<span class="wg-target" data-testid="day-target-{day.date}">{t('wg.of_target', { time: timeDisplay.duration(day.targetSeconds) })}</span>
 						{#if planned > 0 || (day.targetSeconds > 0 && day.blockedBy === null)}
 							<span class="wg-diff" data-sign={diff === 0 ? 'zero' : diff < 0 ? 'under' : 'over'} data-testid="day-diff-{day.date}">{diff === 0 ? '±0' : timeDisplay.delta(diff)}</span>

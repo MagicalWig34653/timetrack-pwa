@@ -355,13 +355,19 @@ export function countedDaySeconds(draft: DayDraft, planned: number, actuals?: We
 	return recorded + remainingPlannedSeconds(draft, actuals.nowMinutes);
 }
 
-/** Where a day's value comes from: the recorded time (past day), recorded time plus the plan still ahead (today, something recorded), or the plan. */
-export type DaySource = 'recorded' | 'mixed' | 'plan';
+/**
+ * Where a day's value comes from: the recorded time (past day, also 0:00 when the plan says otherwise), recorded time plus
+ * the plan still ahead (today, something recorded), only the plan still ahead (today, nothing recorded, plan already
+ * started), or the plan itself. A day without anything to explain (past, nothing recorded, no plan) stays a plain plan day.
+ */
+export type DaySource = 'recorded' | 'mixed' | 'remaining' | 'plan';
 export function daySource(draft: DayDraft, actuals?: WeekActuals): DaySource {
 	const recorded = actuals?.secondsByDate[draft.date];
 	if (!actuals || recorded === undefined || draft.date > actuals.today) return 'plan';
-	if (draft.date < actuals.today) return 'recorded';
-	return recorded > 0 ? 'mixed' : 'plan';
+	const planned = plannedSecondsOf(draft) ?? 0;
+	if (draft.date < actuals.today) return recorded > 0 || planned > 0 ? 'recorded' : 'plan';
+	if (recorded > 0) return 'mixed';
+	return planned > 0 && remainingPlannedSeconds(draft, actuals.nowMinutes) < planned ? 'remaining' : 'plan';
 }
 
 /**
