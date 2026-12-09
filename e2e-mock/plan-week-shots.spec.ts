@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from './test';
-import { gotoPlan, mark, monday, addDays, openScenario, wednesday } from './plan-week-scenario';
+import { gotoPlan, mark, monday, addDays, openScenario, wednesday, NOW, totalPlanned, daysSum } from './plan-week-scenario';
 
 // Board screenshots of the planner week sum (grid, list, phone; light and dark) with red markers and a caption.
 // Only with WEEKPLAN_SHOTS set (output directory); WEEKPLAN_STAGE names the build: "vorher" or "nachher".
@@ -36,3 +36,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		});
 	}
 }
+
+// Success case after an hour with the page open: day head today and week sum moved together, no shortfall badge.
+test(`${stage}: raster-1280-offen-60min light`, async ({ browser, request }) => {
+	const { page, context } = await openScenario(browser, request, { colorScheme: 'light', viewport: { width: 1280, height: 800 } });
+	await gotoPlan(page, 'grid');
+	const before = (await totalPlanned(page))!;
+	await page.clock.fastForward(60 * 60_000);
+	await page.request.post('/__test/clock', { data: { now: new Date(Date.parse(NOW) + 60 * 60_000).toISOString() } });
+	await expect.poll(async () => (await totalPlanned(page))!, { timeout: 15_000 }).toBeLessThan(before);
+	await expect.poll(async () => (await daysSum(page, 'grid')) - (await totalPlanned(page))!, { timeout: 5_000 }).toBe(0);
+	await mark(page, [page.getByTestId(`dayhead-${wednesday}`), page.getByTestId('plan-total-text').first()], `${stage.toUpperCase()} (hell, 1280 px, Seite 60 Minuten offen) · Hier prüfen: heute und Wochensumme sind gemeinsam gesunken, kein Minus-Abzeichen`);
+	mkdirSync(dir!, { recursive: true });
+	await page.screenshot({ path: join(dir!, `${stage}-raster-1280-offen-60min-hell.png`) });
+	await context.close();
+});
