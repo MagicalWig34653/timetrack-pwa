@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { api } from '#lib/api/client.js';
+	import { api, invalidateReadCache } from '#lib/api/client.js';
 	import { capabilities } from '#lib/api/capabilities.svelte.js';
-	import type { Place, PlanWeek, TimeWeekSummary } from '#lib/api/types.js';
+	import type { Place, PlanWeek, TimeWeek, TimeWeekSummary } from '#lib/api/types.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Panel from '#lib/components/app/Panel.svelte';
 	import Segmented from '#lib/components/app/Segmented.svelte';
@@ -154,6 +154,16 @@
 		return suggestWindow(results.filter((s): s is TimeWeekSummary => s !== null), targetSeconds);
 	}
 
+	/** The recorded time with the clock it was taken at: day heads, rows and the week sum all read this one snapshot. */
+	function recordedOf(recorded: TimeWeek | null): WeekActuals | undefined {
+		if (!recorded) return undefined;
+		return {
+			today: todayLocal(zoneStore.value),
+			nowMinutes: localMinutesOf(new Date(), zoneStore.value),
+			secondsByDate: Object.fromEntries(recorded.days.map((d) => [d.date, d.workSeconds + d.creditSeconds]))
+		};
+	}
+
 	async function fetchWeek(target: string) {
 		load = { status: 'loading' };
 		saveError = '';
@@ -165,13 +175,7 @@
 			const suggested = await loadSuggestion(result.from, typical);
 			if (target !== isoWeek) return;
 			week = result;
-			actuals = recorded
-				? {
-						today: todayLocal(zoneStore.value),
-						nowMinutes: localMinutesOf(new Date(), zoneStore.value),
-						secondsByDate: Object.fromEntries(recorded.days.map((d) => [d.date, d.workSeconds + d.creditSeconds]))
-					}
-				: undefined;
+			actuals = recordedOf(recorded);
 			drafts = result.days.map(draftFromDay);
 			baseline = result.days.map(draftFromDay);
 			suggestion = suggested;
@@ -185,6 +189,19 @@
 
 	$effect(() => {
 		void fetchWeek(isoWeek);
+	});
+	// The running week changes while the page is open (the timer runs, the plan ahead shrinks): take a fresh snapshot of
+	// recorded time and clock every 30 s, so the day values and the week sum never drift apart. A failed refresh keeps the last one.
+	$effect(() => {
+		if (load.status !== 'ready' || !week || week.from > today || week.to < today) return;
+		const target = isoWeek;
+		const id = setInterval(async () => {
+			if (document.hidden) return;
+			invalidateReadCache();
+			const fresh = await api.getTimeWeek(target).catch(() => null);
+			if (fresh && target === isoWeek) actuals = recordedOf(fresh);
+		}, 30_000);
+		return () => clearInterval(id);
 	});
 	// holiday names and company-day treatment of the shown week (contract 0.32.0); optional, the plan works without them
 	let holidays = $state<Record<string, { name: string; treatment: 'half' | 'full' | null }>>({});
@@ -484,7 +501,7 @@
 				{today}
 				{timeZone}
 				{monday}
-				recorded={actuals?.secondsByDate}
+				recorded={actuals}
 				onstandard={applyStandard}
 				oncopylast={applyCopy}
 				{alerts}
@@ -498,7 +515,7 @@
 			{@render overview(false)}
 			<ul class="relative flex flex-col gap-2.5 fit:min-h-0 fit:flex-1 fit:overflow-y-auto" data-testid="plan-rows">
 				{#each days as day, index (day.date)}
-					<PlanRow {day} {multi} {places} holiday={holidays[day.date] ?? null} draft={drafts[index]} {showProblems} onmode={(mode) => setMode(index, mode)} onchange={(next) => setDraft(index, next)} />
+					<PlanRow {day} {multi} {places} holiday={holidays[day.date] ?? null} recorded={actuals} draft={drafts[index]} {showProblems} onmode={(mode) => setMode(index, mode)} onchange={(next) => setDraft(index, next)} />
 				{/each}
 			</ul>
 			{@render saveBar(false)}

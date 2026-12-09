@@ -1,70 +1,65 @@
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { type Page } from '@playwright/test';
 import { expect, test } from './test';
-import { loginAsAdmin } from './helpers';
+import { addDays, daysSum, gotoPlan, monday, NOW, openScenario, totalPlanned, wednesday } from './plan-week-scenario';
 
 // The planner's week sum counts what was recorded on past days instead of the (empty) plan: Mon/Tue worked without a
-// plan, Wed to Fri planned, today is Wednesday morning, so there is no "unter Soll" hint.
-// The clock of browser and mock is pinned to the next Wednesday 07:30 Berlin (06:30 UTC), a week that has no seed data.
-const berlinToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
-const addDays = (date: string, n: number) => {
-	const [y, m, d] = date.split('-').map(Number);
-	return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
-};
-const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay() || 7;
-const isoWeek = (monday: string) => {
-	const thursday = new Date(`${addDays(monday, 3)}T12:00:00Z`);
-	const year = thursday.getUTCFullYear();
-	const firstThursday = new Date(Date.UTC(year, 0, 4));
-	const week = 1 + Math.round((Date.parse(addDays(monday, 3)) - Date.UTC(year, 0, 4 - ((firstThursday.getUTCDay() || 7) - 4))) / (7 * 86_400_000));
-	return `${year}-W${String(week).padStart(2, '0')}`;
-};
-const today = berlinToday();
-const wednesday = addDays(today, ((3 - weekday(today) + 7) % 7) || 7);
-const monday = addDays(wednesday, -2);
-const NOW = `${wednesday}T06:30:00Z`;
-
-async function call(page: Page, method: string, path: string, body?: unknown) {
-	const session = await (await page.request.get('/api/v1/auth/session')).json();
-	const response = await page.request.fetch(`/api/v1${path}`, { method, data: body, headers: { 'X-CSRF-Token': session.csrfToken } });
-	expect(response.status(), `${method} ${path}`).toBeLessThan(300);
-	return response.status() === 204 ? null : response.json().catch(() => null);
-}
+// plan, today 2:00 recorded, Wed to Fri planned. The days shown (grid heads, list rows) add up to the week sum, say
+// where a value comes from ("erfasst"), and stay consistent while the page stays open. Scenario: plan-week-scenario.ts.
 
 for (const colorScheme of ['light', 'dark'] as const) {
-	test(`planner week sum counts recorded Mon/Tue and plans Wed to Fri without a shortfall (${colorScheme})`, async ({ browser, request }, testInfo) => {
-		expect((await request.post('/__test/reset')).status()).toBe(204); // each colour scheme starts from a clean mock
-		const { page, context } = await loginAsAdmin(browser, { viewport: { width: 1280, height: 800 }, colorScheme });
-		await page.clock.install({ time: Date.parse(NOW) });
-		expect((await page.request.post('/__test/clock', { data: { now: NOW } })).status()).toBe(204);
-
-		// Mon and Tue: worked 09:00 (08:00-17:00 Berlin), nothing planned
-		for (const day of [monday, addDays(monday, 1)]) await call(page, 'POST', '/time/segments', { kind: 'work', startedAt: `${day}T07:00:00Z`, endedAt: `${day}T16:00:00Z` });
-		// Wed to Fri: planned 08:00-16:00
-		await call(page, 'PUT', `/plan/weeks/${isoWeek(monday)}`, {
-			replace: true,
-			days: [2, 3, 4].map((n) => addDays(monday, n)).map((date) => ({ date, mode: 'office', blocks: [{ start: '08:00', end: '16:00', kind: 'office', placeId: null, note: null }] }))
-		});
-
-		await page.goto(`/plan?week=${isoWeek(monday)}&view=grid`);
-		await expect(page.getByTestId('week-grid')).toBeVisible();
+	test(`grid: week sum counts recorded Mon/Tue without a shortfall, heads add up to the sum (${colorScheme})`, async ({ browser, request }) => {
+		const { page, context } = await openScenario(browser, request, { colorScheme, viewport: { width: 1280, height: 800 } });
+		await gotoPlan(page, 'grid');
 		const diff = page.getByTestId('plan-diff').first();
 		await expect(diff).toBeVisible();
-		// 2 x recorded + 3 x 8:00 reaches the Soll of 5 x 7:42; the old sum (Wed to Fri only, 24:00 against the Soll) said "unter Soll"
+		// the old sum (Wed to Fri only) said "unter Soll"
 		await expect(diff).not.toContainText('unter Soll');
-		// the day heads of the past days show the recorded 9:00 (no plan) instead of "–" and no shortfall badge
+		// the day heads of the past days show the recorded 9:00 and name it; no shortfall badge
 		for (const day of [monday, addDays(monday, 1)]) {
-			await expect(page.getByTestId(`day-plan-${day}`)).toHaveText('9:00');
+			await expect(page.getByTestId(`day-plan-${day}`)).toContainText('9:00');
+			await expect(page.getByTestId(`day-plan-${day}`)).toContainText('erfasst');
 			await expect(page.getByTestId(`day-diff-${day}`)).toHaveAttribute('data-sign', 'over');
 		}
+		// today: recorded plus the rest of the plan
+		await expect(page.getByTestId(`day-plan-${wednesday}`)).toHaveAttribute('data-source', 'mixed');
+		expect(await daysSum(page, 'grid')).toBe(await totalPlanned(page));
+		await context.close();
+	});
+}
 
-		const dir = process.env.WEEKPLAN_SHOTS;
-		if (dir) {
-			mkdirSync(dir, { recursive: true });
-			await page.screenshot({ path: join(dir, `wochenplan-mo-di-erfasst-${colorScheme}.png`) });
-		}
-		await testInfo.attach(`wochenplan-${colorScheme}`, { body: await page.screenshot(), contentType: 'image/png' });
+test('list: rows show the recorded time of past days and add up to the week sum', async ({ browser, request }) => {
+	const { page, context } = await openScenario(browser, request, { colorScheme: 'light', viewport: { width: 1280, height: 1000 } });
+	await gotoPlan(page, 'list');
+	for (const day of [monday, addDays(monday, 1)]) {
+		await expect(page.getByTestId(`plan-hours-${day}`)).toContainText('9:00');
+		await expect(page.getByTestId(`plan-hours-${day}`).locator('..')).toContainText('erfasst');
+	}
+	expect(await daysSum(page, 'list')).toBe(await totalPlanned(page));
+	await context.close();
+});
+
+test('phone: the head of a past day names the recorded time', async ({ browser, request }) => {
+	const { page, context } = await openScenario(browser, request, { colorScheme: 'light', viewport: { width: 390, height: 844 } });
+	await gotoPlan(page, 'grid');
+	await page.getByRole('tab', { name: /^Mo\s*\d+/ }).click();
+	await expect(page.getByTestId(`day-plan-${monday}`)).toContainText('9:00');
+	await expect(page.getByTestId(`day-plan-${monday}`)).toContainText('erfasst');
+	await context.close();
+});
+
+for (const view of ['grid', 'list'] as const) {
+	test(`${view}: days and week sum stay consistent while the page stays open`, async ({ browser, request }) => {
+		const { page, context } = await openScenario(browser, request, { colorScheme: 'light', viewport: { width: 1280, height: 1000 } });
+		await gotoPlan(page, view);
+		const before = (await totalPlanned(page))!;
+		expect(await daysSum(page, view)).toBe(before);
+		// an hour passes with the page open (browser and mock clock); the plan ahead of "now" shrinks
+		await page.clock.fastForward(60 * 60_000);
+		expect((await page.request.post('/__test/clock', { data: { now: new Date(Date.parse(NOW) + 60 * 60_000).toISOString() } })).status()).toBe(204);
+		await expect.poll(async () => (await totalPlanned(page))!, { timeout: 15_000 }).toBeLessThan(before);
+		// the day values moved with the sum: no day head or row runs ahead of it
+		await expect.poll(async () => (await daysSum(page, view)) - (await totalPlanned(page))!, { timeout: 5_000 }).toBe(0);
+		// today stays at least what was recorded: no shortfall badge from the clock alone
+		if (view === 'grid') await expect(page.getByTestId(`day-diff-${wednesday}`)).toHaveAttribute('data-sign', 'over');
 		await context.close();
 	});
 }

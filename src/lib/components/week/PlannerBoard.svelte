@@ -39,7 +39,7 @@
 		splitBlock
 	} from '#lib/week/grid-edit.js';
 	import { ADULT_PROFILE, issuesByDate, weekIssues, type DayIssue } from '#lib/week/limits.js';
-	import { type BlockKind, BLOCK_KINDS, type DayDraft, type DraftBlock, emptyDraft, modeForKind, newBlock, parseClock, planHintsOfDay, spanOf, type WindowSuggestion } from '#lib/week/plan-draft.js';
+	import { type BlockKind, BLOCK_KINDS, type DayDraft, type DraftBlock, emptyDraft, modeForKind, newBlock, parseClock, planHintsOfDay, spanOf, type WeekActuals, type WindowSuggestion } from '#lib/week/plan-draft.js';
 	import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
 	import Copy from '@lucide/svelte/icons/copy';
 	import CopyPlus from '@lucide/svelte/icons/copy-plus';
@@ -105,8 +105,8 @@
 		today: string;
 		timeZone: string;
 		monday: string;
-		/** recorded work + credit per date of the shown week; past days count it instead of the plan */
-		recorded?: Record<string, number>;
+		/** recorded time of the shown week with the clock it was taken at (one snapshot for the day heads and the week sum) */
+		recorded?: WeekActuals;
 		onstandard: () => void;
 		oncopylast: () => void;
 		/** page-level notices (past week, save error); `side` is true while they sit in the side panel */
@@ -695,7 +695,7 @@
 		issues={issueMap}
 		{today}
 		{nowMinute}
-		recorded={recorded && nowMinute !== null ? { today, nowMinutes: nowMinute, secondsByDate: recorded } : undefined}
+		{recorded}
 		{suggestion}
 		{holidayNames}
 		{holidayTreatments}

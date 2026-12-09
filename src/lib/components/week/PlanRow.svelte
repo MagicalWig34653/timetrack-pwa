@@ -8,7 +8,7 @@
 	import { formatDateNumeric } from '#lib/time/dates.js';
 	import { timeDisplay } from '#lib/time/display.svelte.js';
 	import { weekdayLabel } from '#lib/time/labels.js';
-	import { type DayDraft, type DraftBlock, type DraftMode, draftProblem, MAX_BLOCKS, newBlock, planHintsOfDay, plannedSecondsOf, spanOf, STEP_MINUTES } from '#lib/week/plan-draft.js';
+	import { type DayDraft, type DraftBlock, type DraftMode, draftProblem, MAX_BLOCKS, newBlock, countedDaySeconds, daySource, planHintsOfDay, plannedSecondsOf, spanOf, STEP_MINUTES, type WeekActuals } from '#lib/week/plan-draft.js';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
 	import { MARK_CLASSES } from '#lib/week/overview.js';
@@ -27,8 +27,11 @@
 		onmode,
 		onchange,
 		showProblems = false,
-		holiday = null
+		holiday = null,
+		recorded = undefined
 	}: {
+		/** recorded time of the shown week: past days count it instead of the plan (like the week sum) */
+		recorded?: WeekActuals;
 		/** block lists per day (contract 0.35.0) */
 		multi?: boolean;
 		places?: Place[];
@@ -68,6 +71,9 @@
 	const hints = $derived(multi ? planHintsOfDay(draft) : []);
 	const problem = $derived(draftProblem(draft));
 	const planned = $derived(plannedSecondsOf(draft));
+	// what the day adds to the week sum, and where that value comes from
+	const counted = $derived(countedDaySeconds(draft, planned ?? 0, recorded));
+	const source = $derived(counted > 0 ? daySource(draft, recorded) : 'plan');
 	const id = (name: string) => `plan-${name}-${day.date}`;
 	const label = 'text-xs text-muted-foreground lg:sr-only';
 	const markFor = (block: NonNullable<PlanWeekDay['blockedBy']>) => (block === 'holiday' ? 'holiday' : block);
@@ -79,7 +85,7 @@
 	data-blocked={day.blockedBy ?? undefined}
 	aria-label={t('weekplan.row_label', { date: `${weekdayLabel(day.weekday)} ${formatDateNumeric(day.date)}` })}
 >
-	<div class="grid gap-x-3 gap-y-2.5 grid-cols-2 {multi ? 'lg:grid-cols-[6.5rem_10rem_5rem_minmax(0,1fr)]' : 'lg:grid-cols-[6.5rem_10rem_8rem_8rem_5rem_4rem_minmax(0,1fr)]'} lg:items-center">
+	<div class="grid gap-x-3 gap-y-2.5 grid-cols-2 {multi ? 'lg:grid-cols-[6.5rem_10rem_9rem_minmax(0,1fr)]' : 'lg:grid-cols-[6.5rem_10rem_8rem_8rem_9rem_4rem_minmax(0,1fr)]'} lg:items-center">
 		<div class="col-span-2 flex items-baseline gap-2 lg:col-span-1 lg:block">
 			<p class="text-sm font-semibold">{weekdayLabel(day.weekday)} <span class="font-normal text-muted-foreground tabular-nums">{formatDateNumeric(day.date).slice(0, 6)}</span></p>
 			<p class="text-xs text-muted-foreground tabular-nums">{t('weekplan.day_target', { time: timeDisplay.duration(day.targetSeconds) })}</p>
@@ -135,10 +141,16 @@
 
 		{/if}
 
-		<div class="{hideOnPhone} flex flex-col gap-1">
-			<span class={label}>{t('weekplan.planned_hours')}</span>
-			<p class="flex h-10 items-center text-[17px] font-semibold tabular-nums {planned ? '' : 'text-muted-foreground'}" data-testid="plan-hours-{day.date}" aria-label="{t('weekplan.planned_hours')} {planned ? timeDisplay.duration(planned) : '0:00'}">
-				{planned ? timeDisplay.duration(planned) : '–'}
+		<div class="{source === 'plan' ? hideOnPhone : ''} flex flex-col gap-1">
+			<span class={label}>{source === 'plan' ? t('weekplan.planned_hours') : t(source === 'recorded' ? 'wg.recorded' : 'wg.recorded_plus_plan')}</span>
+			<p
+				class="flex h-10 items-center text-[17px] font-semibold tabular-nums {counted ? '' : 'text-muted-foreground'}"
+				data-testid="plan-hours-{day.date}"
+				data-source={source}
+				title={source === 'plan' ? undefined : t(source === 'recorded' ? 'wg.recorded_title' : 'wg.mixed_title')}
+				aria-label="{source === 'plan' ? t('weekplan.planned_hours') : t(source === 'recorded' ? 'wg.recorded' : 'wg.recorded_plus_plan')} {counted ? timeDisplay.duration(counted) : '0:00'}"
+			>
+				{#if source !== 'plan'}<span class="mr-1.5 whitespace-nowrap text-xs font-medium text-muted-foreground max-lg:hidden">{t(source === 'recorded' ? 'wg.recorded' : 'wg.recorded_plus_plan')}</span>{/if}{counted ? timeDisplay.duration(counted) : '–'}
 			</p>
 		</div>
 

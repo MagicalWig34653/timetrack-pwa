@@ -6,6 +6,7 @@ import {
 	breakMinutesOf,
 	clearWeek,
 	copyWeek,
+	countedDaySeconds,
 	type DayDraft,
 	type DraftBlock,
 	draftFromDay,
@@ -23,6 +24,7 @@ import {
 	suggestWindow,
 	weekRequest,
 	weekListsBlocks,
+	daySource,
 	weekTotals,
 	withMode
 } from './plan-draft.js';
@@ -245,6 +247,21 @@ describe('totals and request', () => {
 			d[0] = plan(0, '08:00', '16:00');
 			const totals = weekTotals(weekDays, d, { today: WED, nowMinutes: 600, secondsByDate: {} });
 			expect(totals.plannedSeconds).toBe(4 * 8 * 3_600); // Mon, Wed (today), Thu, Fri all by plan
+		});
+		it('names where the day value comes from: past = recorded, today = recorded + plan once something is recorded, otherwise the plan', () => {
+			const actuals = { today: WED, nowMinutes: 600, secondsByDate: { ...worked, [WED]: 7_200, [date(3)]: 0 } };
+			expect(daySource(drafts()[0], actuals)).toBe('recorded');
+			expect(daySource(drafts()[2], actuals)).toBe('mixed');
+			expect(daySource(drafts()[2], { ...actuals, secondsByDate: { ...actuals.secondsByDate, [WED]: 0 } })).toBe('plan');
+			expect(daySource(drafts()[3], actuals)).toBe('plan'); // future
+			expect(daySource(drafts()[0], undefined)).toBe('plan'); // nothing recorded known
+			expect(daySource(drafts()[0], { ...actuals, secondsByDate: {} })).toBe('plan'); // week not loaded
+		});
+		it('the day values add up to the week sum (list rows and grid heads use the same rule)', () => {
+			const actuals = { today: WED, nowMinutes: 600, secondsByDate: { ...worked, [WED]: 7_200 } };
+			const d = drafts();
+			const perDay = d.map((draft) => countedDaySeconds(draft, plannedSecondsOf(draft) ?? 0, actuals));
+			expect(perDay.reduce((a, b) => a + b, 0)).toBe(weekTotals(weekDays, d, actuals).plannedSeconds);
 		});
 		it('a completed week is the recorded time only', () => {
 			const all = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [date(i), 7 * 3_600]));

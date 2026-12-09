@@ -28,6 +28,13 @@ export const deWeekGrid = {
 
 	'wg.day_sum': 'Plan {plan} von {target} Soll',
 	'wg.of_target': 'von {time}',
+	// where a day value of the week sum comes from (past days count the recorded time, not the plan)
+	'wg.recorded': 'erfasst',
+	'wg.recorded_plus_plan': 'erfasst + Plan',
+	'wg.day_sum_recorded': 'Erfasst {plan} von {target} Soll',
+	'wg.day_sum_mixed': 'Erfasst plus Rest des Plans {plan} von {target} Soll',
+	'wg.recorded_title': 'Vergangene Tage zählen die erfasste Zeit, nicht den Plan.',
+	'wg.mixed_title': 'Heute: bisher erfasste Zeit plus der Plan, der noch vor dir liegt.',
 	'wg.no_times': 'ohne Zeiten',
 	'wg.block_time': '{start} bis {end} Uhr',
 	'wg.block_net': 'netto {time} Stunden',

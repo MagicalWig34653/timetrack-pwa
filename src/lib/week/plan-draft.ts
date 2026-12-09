@@ -355,6 +355,15 @@ export function countedDaySeconds(draft: DayDraft, planned: number, actuals?: We
 	return recorded + remainingPlannedSeconds(draft, actuals.nowMinutes);
 }
 
+/** Where a day's value comes from: the recorded time (past day), recorded time plus the plan still ahead (today, something recorded), or the plan. */
+export type DaySource = 'recorded' | 'mixed' | 'plan';
+export function daySource(draft: DayDraft, actuals?: WeekActuals): DaySource {
+	const recorded = actuals?.secondsByDate[draft.date];
+	if (!actuals || recorded === undefined || draft.date > actuals.today) return 'plan';
+	if (draft.date < actuals.today) return 'recorded';
+	return recorded > 0 ? 'mixed' : 'plan';
+}
+
 /**
  * Live totals of the week. Without `actuals` every planned day counts (also marked days, planned extra time, ADR-0035).
  * With `actuals` each day counts what is known best: a past day the recorded time (it outweighs the plan, also an empty
