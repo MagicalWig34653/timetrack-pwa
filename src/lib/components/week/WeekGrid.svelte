@@ -30,7 +30,7 @@
 	} from '#lib/week/grid.js';
 	import { type BlockId, blocksOf, type Brush, moveBlocks, neighbourBounds, parseBlockId, rangeAt } from '#lib/week/grid-edit.js';
 	import type { DayIssue } from '#lib/week/limits.js';
-	import { type DayDraft, type DraftBlock, plannedSecondsOf, type WindowSuggestion } from '#lib/week/plan-draft.js';
+	import { countedDaySeconds, type DayDraft, type DraftBlock, plannedSecondsOf, type WeekActuals, type WindowSuggestion } from '#lib/week/plan-draft.js';
 	import BlockKindIcon from './BlockKindIcon.svelte';
 	import AlertTriangle from '@lucide/svelte/icons/triangle-alert';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -65,6 +65,7 @@
 		issues,
 		today,
 		nowMinute,
+		recorded,
 		suggestion,
 		holidayNames,
 		holidayTreatments,
@@ -97,6 +98,8 @@
 		issues: Map<string, DayIssue[]>;
 		today: string;
 		nowMinute: number | null;
+		/** recorded time of the shown week; past days count it instead of the plan (like the week sum) */
+		recorded?: WeekActuals;
 		suggestion: WindowSuggestion;
 		holidayNames: Record<string, string>;
 		/** half/full for company days (contract 0.32.0); a half day is not blocked, so it gets its own variant of the holiday chip */
@@ -584,7 +587,7 @@
 
 	// ---- presentation helpers ------------------------------------------------------------------------------
 	// Plan on a vacation/sick/excused/holiday day counts as planned extra time (ADR-0035), so nothing is forced to 0 here.
-	const dayPlanned = (i: number) => netSeconds(drafts[i]);
+	const dayPlanned = (i: number) => countedDaySeconds(drafts[i], netSeconds(drafts[i]), recorded);
 	const dayDiff = (i: number) => dayPlanned(i) - days[i].targetSeconds;
 	const sollBand = (i: number) => {
 		const day = days[i];

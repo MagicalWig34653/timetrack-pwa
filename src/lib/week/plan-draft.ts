@@ -326,13 +326,47 @@ export function clearWeek(_days: PlanWeekDay[], current: DayDraft[]): DayDraft[]
 	return current.map((draft) => emptyDraft(draft.date));
 }
 
-/** Live totals: every planned day counts, also on marked days (planned extra time, ADR-0035); the target comes from the server. */
-export function weekTotals(days: PlanWeekDay[], drafts: DayDraft[]): { plannedSeconds: number; targetSeconds: number; differenceSeconds: number } {
+/** What was recorded in the planned week, to judge the plan against: the clock of the user's zone and worked + credited seconds per date. */
+export interface WeekActuals {
+	/** today's date in the user's zone */
+	today: string;
+	/** minutes since midnight now, in the user's zone */
+	nowMinutes: number;
+	/** evaluated work plus credit of each day of the week; a date without an entry has no recorded data (week not loaded) */
+	secondsByDate: Record<string, number>;
+}
+
+/** Planned seconds of a draft that still lie ahead of `nowMinutes` (blocks are cut at now; a plan without times has nothing ahead). */
+export function remainingPlannedSeconds(draft: DayDraft, nowMinutes: number): number {
+	if (draft.mode === '' || draft.mode === 'off') return 0;
+	const ranges = validRanges(draft.blocks);
+	if (ranges.length === 0) return 0;
+	const span = spanOf(draft);
+	// a legacy window with a break is two blocks around a gap
+	const effective = span && draft.breakMinutes > 0 && draft.blocks.length === 1 ? validRanges(blocksFromWindow(span.start, span.end, draft.breakMinutes, ranges[0].block.kind)) : ranges;
+	return effective.reduce((sum, r) => sum + Math.max(0, r.end - Math.max(r.start, nowMinutes)), 0) * 60;
+}
+
+/** What one day counts in the week sum: past = recorded time, today = recorded + plan still ahead, future (or nothing recorded known) = `planned`. */
+export function countedDaySeconds(draft: DayDraft, planned: number, actuals?: WeekActuals): number {
+	const recorded = actuals?.secondsByDate[draft.date];
+	if (!actuals || recorded === undefined || draft.date > actuals.today) return planned;
+	if (draft.date < actuals.today) return recorded;
+	return recorded + remainingPlannedSeconds(draft, actuals.nowMinutes);
+}
+
+/**
+ * Live totals of the week. Without `actuals` every planned day counts (also marked days, planned extra time, ADR-0035).
+ * With `actuals` each day counts what is known best: a past day the recorded time (it outweighs the plan, also an empty
+ * one), today the recorded time plus the plan still ahead (never less than recorded), a future day its plan. The server
+ * delivers the target; the difference of this sum is the only basis of the "too little planned" hint.
+ */
+export function weekTotals(days: PlanWeekDay[], drafts: DayDraft[], actuals?: WeekActuals): { plannedSeconds: number; targetSeconds: number; differenceSeconds: number } {
 	let planned = 0;
 	let target = 0;
 	drafts.forEach((draft, index) => {
 		target += days[index].targetSeconds;
-		planned += plannedSecondsOf(draft) ?? 0;
+		planned += countedDaySeconds(draft, plannedSecondsOf(draft) ?? 0, actuals);
 	});
 	return { plannedSeconds: planned, targetSeconds: target, differenceSeconds: planned - target };
 }

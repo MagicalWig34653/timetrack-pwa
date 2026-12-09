@@ -203,6 +203,55 @@ describe('totals and request', () => {
 		expect(totals.plannedSeconds).toBe(5 * 27_900); // 08:00-16:15 minus 30 min = 7:45 per day, the holiday's plan counts too (ADR-0035)
 		expect(totals.differenceSeconds).toBe(totals.plannedSeconds - totals.targetSeconds);
 	});
+	describe('with recorded time (past days count what was worked, not the plan)', () => {
+		const WED = date(2); // today in these cases
+		const worked = { [date(0)]: 27_720, [date(1)]: 27_720 };
+		const plan = (i: number, start: string, end: string): DayDraft => ({ ...emptyDraft(date(i)), mode: 'office', blocks: [blk(start, end)] });
+		const weekDays = week();
+		const drafts = () => {
+			const d = empty(weekDays);
+			d[2] = plan(2, '08:00', '16:00');
+			d[3] = plan(3, '08:00', '16:00');
+			d[4] = plan(4, '08:00', '16:00');
+			return d;
+		};
+		it('Mon/Tue worked without a plan, Wed to Fri planned: no shortfall', () => {
+			// Wed 10:00, 2 h recorded so far; the rest of the plan (10:00-16:00 = 6 h) still counts
+			const totals = weekTotals(weekDays, drafts(), { today: WED, nowMinutes: 600, secondsByDate: { ...worked, [WED]: 7_200 } });
+			expect(totals.plannedSeconds).toBe(2 * 27_720 + (7_200 + 6 * 3_600) + 2 * 8 * 3_600);
+			expect(totals.targetSeconds).toBe(5 * 27_720);
+			expect(totals.differenceSeconds).toBeGreaterThanOrEqual(0);
+		});
+		it('without recorded time the same plan is a shortfall (only Wed to Fri planned)', () => {
+			expect(weekTotals(weekDays, drafts()).differenceSeconds).toBeLessThan(0);
+		});
+		it('a past day counts the recorded time even when the plan is longer or shorter', () => {
+			const d = drafts();
+			d[0] = plan(0, '08:00', '17:00'); // planned 9 h, worked 7:42
+			d[1] = plan(1, '08:00', '12:00'); // planned 4 h, worked 7:42
+			const totals = weekTotals(weekDays, d, { today: WED, nowMinutes: 480, secondsByDate: worked });
+			expect(totals.plannedSeconds).toBe(2 * 27_720 + 3 * 8 * 3_600);
+		});
+		it('today is the recorded time plus the plan that is still ahead, never less than recorded', () => {
+			const ahead = weekTotals(weekDays, drafts(), { today: WED, nowMinutes: 12 * 60, secondsByDate: { ...worked, [WED]: 14_400 } });
+			expect(ahead.plannedSeconds - 2 * 27_720 - 2 * 8 * 3_600).toBe(14_400 + 4 * 3_600); // 12:00-16:00 still ahead
+			const over = weekTotals(weekDays, drafts(), { today: WED, nowMinutes: 17 * 60, secondsByDate: { ...worked, [WED]: 9 * 3_600 } });
+			expect(over.plannedSeconds - 2 * 27_720 - 2 * 8 * 3_600).toBe(9 * 3_600); // plan over, recorded stays
+			const notStarted = weekTotals(weekDays, drafts(), { today: WED, nowMinutes: 7 * 60, secondsByDate: { ...worked, [WED]: 0 } });
+			expect(notStarted.plannedSeconds - 2 * 27_720 - 2 * 8 * 3_600).toBe(8 * 3_600); // whole plan ahead
+		});
+		it('falls back to the plan for a past day without recorded data (week not loaded)', () => {
+			const d = drafts();
+			d[0] = plan(0, '08:00', '16:00');
+			const totals = weekTotals(weekDays, d, { today: WED, nowMinutes: 600, secondsByDate: {} });
+			expect(totals.plannedSeconds).toBe(4 * 8 * 3_600); // Mon, Wed (today), Thu, Fri all by plan
+		});
+		it('a completed week is the recorded time only', () => {
+			const all = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [date(i), 7 * 3_600]));
+			const totals = weekTotals(weekDays, drafts(), { today: '2026-11-02', nowMinutes: 600, secondsByDate: all });
+			expect(totals.plannedSeconds).toBe(5 * 7 * 3_600);
+		});
+	});
 	it('builds a replacing request with planned rows only, times only for working modes', () => {
 		const drafts = empty(days);
 		drafts[0] = { ...drafts[0], mode: 'office', blocks: [blk('08:00', '16:00')], breakMinutes: 30, note: ' Büro ' };

@@ -18,7 +18,7 @@
 	import { Alert } from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
-	import { addDays, isoWeekLabel, mondayOfIsoWeek, startOfWeek, todayLocal } from '#lib/time/dates.js';
+	import { addDays, isoWeekLabel, localMinutesOf, mondayOfIsoWeek, startOfWeek, todayLocal } from '#lib/time/dates.js';
 	import { timeDisplay } from '#lib/time/display.svelte.js';
 	import { toLoadState, type LoadState } from '#lib/time/load.js';
 	import { zoneStore } from '#lib/time/zone.svelte.js';
@@ -40,6 +40,7 @@
 		weekListsBlocks,
 		weekTotals,
 		withMode,
+		type WeekActuals,
 		type WindowSuggestion
 	} from '#lib/week/plan-draft.js';
 	import Copy from '@lucide/svelte/icons/copy';
@@ -67,6 +68,8 @@
 	let drafts = $state<DayDraft[]>([]);
 	let baseline = $state<DayDraft[]>([]);
 	let suggestion = $state<WindowSuggestion>(fallbackWindow(27_720));
+	// Recorded time of the planned week: it replaces the plan of past days in the week sum (optional, the sum falls back to the plan)
+	let actuals = $state<WeekActuals | undefined>(undefined);
 	let saving = $state(false);
 	let saveError = $state('');
 	let showProblems = $state(false);
@@ -126,7 +129,7 @@
 
 	const dirty = $derived(week !== null && !draftsEqual(drafts, baseline));
 	const days = $derived(week?.days ?? []);
-	const totals = $derived(weekTotals(days, drafts));
+	const totals = $derived(weekTotals(days, drafts, actuals));
 	const hasProblem = $derived(drafts.some((draft, index) => draftProblem(draft) !== null));
 	const isPast = $derived(addDays(monday, 6) < today);
 	const progress = $derived(totals.targetSeconds > 0 ? Math.min(100, Math.round((totals.plannedSeconds / totals.targetSeconds) * 100)) : totals.plannedSeconds > 0 ? 100 : 0);
@@ -157,11 +160,18 @@
 		showProblems = false;
 		try {
 			await Promise.all([zoneStore.ensure(), capabilities.ensure()]);
-			const result = await api.getPlanWeek(target);
+			const [result, recorded] = await Promise.all([api.getPlanWeek(target), api.getTimeWeek(target).catch(() => null)]);
 			const typical = Math.max(...result.days.map((d) => d.targetSeconds), 0);
 			const suggested = await loadSuggestion(result.from, typical);
 			if (target !== isoWeek) return;
 			week = result;
+			actuals = recorded
+				? {
+						today: todayLocal(zoneStore.value),
+						nowMinutes: localMinutesOf(new Date(), zoneStore.value),
+						secondsByDate: Object.fromEntries(recorded.days.map((d) => [d.date, d.workSeconds + d.creditSeconds]))
+					}
+				: undefined;
 			drafts = result.days.map(draftFromDay);
 			baseline = result.days.map(draftFromDay);
 			suggestion = suggested;
@@ -474,6 +484,7 @@
 				{today}
 				{timeZone}
 				{monday}
+				recorded={actuals?.secondsByDate}
 				onstandard={applyStandard}
 				oncopylast={applyCopy}
 				{alerts}

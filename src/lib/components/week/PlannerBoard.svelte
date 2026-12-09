@@ -82,6 +82,7 @@
 		today,
 		timeZone,
 		monday,
+		recorded,
 		onstandard,
 		oncopylast,
 		alerts,
@@ -104,6 +105,8 @@
 		today: string;
 		timeZone: string;
 		monday: string;
+		/** recorded work + credit per date of the shown week; past days count it instead of the plan */
+		recorded?: Record<string, number>;
 		onstandard: () => void;
 		oncopylast: () => void;
 		/** page-level notices (past week, save error); `side` is true while they sit in the side panel */
@@ -692,6 +695,7 @@
 		issues={issueMap}
 		{today}
 		{nowMinute}
+		recorded={recorded && nowMinute !== null ? { today, nowMinutes: nowMinute, secondsByDate: recorded } : undefined}
 		{suggestion}
 		{holidayNames}
 		{holidayTreatments}
