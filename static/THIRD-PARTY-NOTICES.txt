@@ -4,7 +4,7 @@ Enthalten sind die Laufzeitabhängigkeiten, die im Browser gebündelten Pakete u
 
 ========================================================================
 Package: @fontsource-variable/inter
-Version: 5.3.0
+Version: 5.3.1
 SPDX: OFL-1.1
 License file: LICENSE
 
@@ -104,7 +104,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ========================================================================
 Package: @lucide/svelte
-Version: 1.80.0
+Version: 1.89.0
 SPDX: ISC
 License file: LICENSE
 
@@ -210,7 +210,7 @@ SOFTWARE.
 
 ========================================================================
 Package: @sveltejs/kit
-Version: 3.4.0
+Version: 3.5.2
 SPDX: MIT
 License file: LICENSE
 
@@ -268,7 +268,7 @@ SOFTWARE.
 
 ========================================================================
 Package: devalue
-Version: 5.9.4
+Version: 6.0.4
 SPDX: MIT
 License file: LICENSE
 
@@ -587,11 +587,11 @@ SOFTWARE.
 
 ========================================================================
 Package: svelte
-Version: 5.59.1
+Version: 5.60.2
 SPDX: MIT
 License file: LICENSE.md
 
-Copyright (c) 2016-2025 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
+Copyright (c) 2016-2026 [Svelte Contributors](https://github.com/sveltejs/svelte/graphs/contributors)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -601,7 +601,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ========================================================================
 Package: tailwind-variants
-Version: 4.0.2
+Version: 4.1.0
 SPDX: MIT
 License file: LICENSE
 
