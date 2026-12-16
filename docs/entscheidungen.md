@@ -30,3 +30,8 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** `daySource` kennt jetzt `recorded`, `mixed`, `remaining` und `plan`. Ein vergangener Tag mit Plan, an dem nichts erfasst ist, heißt „erfasst 0:00“ (Zählregel unverändert: erfasst überwiegt den Plan). Heute ohne erfasste Zeit nach Planbeginn heißt „noch Plan 6:30“ (nur der Rest des Plans zählt). Vor Planbeginn und für künftige Tage bleibt es beim Plan. Vergangene Tage ohne Plan und ohne erfasste Zeit bleiben ein leerer Tag („–“). Raster-Tageskopf, Liste (auch Handy) und Vorlese-Beschriftung nutzen dieselben Texte (`src/lib/week/day-source-text.ts`).
 - **Grund:** Der angezeigte Wert (0:00 bzw. Rest) widersprach den sichtbaren Planblöcken, ohne dass erkennbar war, warum; die Beschriftung sagte sogar „Geplant –“.
+
+## 16.12.2026: Verwundbare Unterabhängigkeiten von exceljs per `overrides` anheben
+
+- **Entscheidung:** `package.json` hebt `unzipper` (unter `exceljs`, ^0.12.5) und `glob` (^14.0.6) per `overrides` an, wie schon `uuid`. Untergrenzen und Funktionsnachweis stehen in `src/lib/pwa/dependency-floor.test.ts`.
+- **Grund:** exceljs 4.4.0 ist die neueste Fassung und verlangt die alten Versionen; exceljs ist nur Test-Werkzeug (devDependency), nichts davon wird ausgeliefert. Ein Ersatz der Bibliothek wäre eine zweite Lösung ohne Nutzen.
