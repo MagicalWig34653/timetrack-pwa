@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { AggregatedItem, Order, Poll } from '#lib/api/types.js';
-import { bestOptionIds, deadlineFromInput, deadlineInputValue, entryForAggregate, formatCents, groupUrl, optionTime, optionTitle, parsePrice, priceInputValue, tallyOf, tokenOfPath } from './format.js';
+import { bestOptionIds, checkDeadline, deadlineFromInput, deadlineInputValue, entryForAggregate, formatCents, groupUrl, optionTime, optionTitle, parsePrice, priceInputValue, tallyOf, tokenOfPath } from './format.js';
 import { clearMemory, loadMemory, saveMemory, updateMemory } from './secrets.js';
 
 const opt = (id: string, extra: object = {}) => ({ id, ...extra });
@@ -79,6 +79,30 @@ describe('order helpers', () => {
 		expect(entryForAggregate(order, line)?.id).toBe('2');
 		expect(entryForAggregate(order, { ...line, note: null })?.id).toBe('1');
 		expect(entryForAggregate(order, { ...line, priceCents: 650 })).toBeUndefined();
+	});
+});
+
+describe('deadline rule', () => {
+	const zone = 'Europe/Berlin';
+	const now = Date.parse('2026-12-01T12:00:00Z'); // 13:00 in Berlin
+	const check = (input: string, previous?: string | null) => checkDeadline(input, zone, previous, now);
+
+	it('accepts an empty input as no deadline', () => {
+		expect(check('')).toEqual({ iso: null, unchanged: false, error: null });
+		expect(check('', '2026-12-05T10:00:00Z')).toEqual({ iso: null, unchanged: false, error: null });
+	});
+	it('refuses invalid input', () => {
+		expect(check('morgen').error).toBe('groups.error_deadline');
+	});
+	it('refuses a deadline that is not in the future', () => {
+		expect(check('2026-12-01T13:00').error).toBe('groups.error_deadline_past');
+		expect(check('2026-12-01T13:01')).toEqual({ iso: '2026-12-01T12:01:00.000Z', unchanged: false, error: null });
+	});
+	it('keeps a past deadline that the input only shows to the minute', () => {
+		expect(check('2026-11-01T10:00', '2026-11-01T09:00:59Z')).toMatchObject({ unchanged: true, error: null });
+		expect(check('2026-11-01T10:00', '2026-11-01T08:59:01Z')).toMatchObject({ unchanged: true, error: null });
+		expect(check('2026-11-01T10:00', '2026-11-01T09:01:00Z')).toMatchObject({ unchanged: false, error: 'groups.error_deadline_past' });
+		expect(check('2026-11-01T10:00', '2026-11-01T08:59:00Z')).toMatchObject({ unchanged: false, error: 'groups.error_deadline_past' });
 	});
 });
 

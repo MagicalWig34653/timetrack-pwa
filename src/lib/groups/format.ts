@@ -89,6 +89,19 @@ export function deadlineFromInput(value: string, zone: string): string | null {
 	return date ? date.toISOString() : null;
 }
 
+/**
+ * The deadline rule of polls and order rounds. `iso` null means no deadline. `unchanged`: within a minute of `previous`
+ * (the input has minute precision); such a deadline is not sent again and may lie in the past.
+ */
+export function checkDeadline(input: string, zone: string, previous?: string | null, now = Date.now()) {
+	const iso = input ? deadlineFromInput(input, zone) : null;
+	const unchanged = iso !== null && !!previous && Math.abs(Date.parse(iso) - Date.parse(previous)) < 60_000;
+	let error: 'groups.error_deadline' | 'groups.error_deadline_past' | null = null;
+	if (input && !iso) error = 'groups.error_deadline';
+	else if (iso && !unchanged && Date.parse(iso) <= now) error = 'groups.error_deadline_past';
+	return { iso, unchanged, error };
+}
+
 /** True when the IANA zone name is known to this browser. */
 export function isKnownZone(zone: string): boolean {
 	try {

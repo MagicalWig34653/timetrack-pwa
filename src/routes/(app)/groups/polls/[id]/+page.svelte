@@ -19,7 +19,7 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { formatDateTime } from '#lib/browser.js';
-	import { deadlineFromInput, deadlineInputValue, groupUrl, optionTime, optionTitle } from '#lib/groups/format.js';
+	import { checkDeadline, deadlineInputValue, groupUrl, optionTime, optionTitle } from '#lib/groups/format.js';
 	import { freshLinks } from '#lib/groups/fresh-links.svelte.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
 	import { zoneStore } from '#lib/time/zone.svelte.js';
@@ -104,16 +104,14 @@
 		if (!poll || busy) return;
 		formErrors = {};
 		if (!form.title.trim()) formErrors.title = t('groups.error_title_required');
-		const deadlineIso = form.deadline ? deadlineFromInput(form.deadline, zone) : null;
-		const unchanged = deadlineIso !== null && poll.deadline && Math.abs(Date.parse(deadlineIso) - Date.parse(poll.deadline)) < 60_000;
-		if (form.deadline && !deadlineIso) formErrors.deadline = t('groups.error_deadline');
-		else if (deadlineIso && !unchanged && Date.parse(deadlineIso) <= Date.now()) formErrors.deadline = t('groups.error_deadline_past');
+		const { iso, unchanged, error } = checkDeadline(form.deadline, zone, poll.deadline);
+		if (error) formErrors.deadline = t(error);
 		if (formErrors.title || formErrors.deadline) return;
 		const patch: PollPatch = {
 			title: form.title.trim(),
 			description: form.description.trim() || null,
 			hideResults: form.hideResults,
-			...(unchanged ? {} : { deadline: deadlineIso })
+			...(unchanged ? {} : { deadline: iso })
 		};
 		await run(() => api.patchPoll(id, patch), t('groups.notice_saved'));
 		if (!actionError) editing = false;

@@ -22,7 +22,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { formatDateTime } from '#lib/browser.js';
 	import { saveBlob } from '#lib/groups/download.js';
-	import { deadlineFromInput, deadlineInputValue, groupUrl } from '#lib/groups/format.js';
+	import { checkDeadline, deadlineInputValue, groupUrl } from '#lib/groups/format.js';
 	import { freshLinks } from '#lib/groups/fresh-links.svelte.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
 	import { zoneStore } from '#lib/time/zone.svelte.js';
@@ -111,12 +111,10 @@
 		if (!order || busy) return;
 		formErrors = {};
 		if (!form.title.trim()) formErrors.title = t('groups.error_title_required');
-		const deadlineIso = form.deadline ? deadlineFromInput(form.deadline, zone) : null;
-		const unchanged = deadlineIso !== null && order.deadline && Math.abs(Date.parse(deadlineIso) - Date.parse(order.deadline)) < 60_000;
-		if (form.deadline && !deadlineIso) formErrors.deadline = t('groups.error_deadline');
-		else if (deadlineIso && !unchanged && Date.parse(deadlineIso) <= Date.now()) formErrors.deadline = t('groups.error_deadline_past');
+		const { iso, unchanged, error } = checkDeadline(form.deadline, zone, order.deadline);
+		if (error) formErrors.deadline = t(error);
 		if (formErrors.title || formErrors.deadline) return;
-		const patch: OrderPatch = { title: form.title.trim(), note: form.note.trim() || null, catalogId: form.catalogId || null, ...(unchanged ? {} : { deadline: deadlineIso }) };
+		const patch: OrderPatch = { title: form.title.trim(), note: form.note.trim() || null, catalogId: form.catalogId || null, ...(unchanged ? {} : { deadline: iso }) };
 		await run(() => api.patchOrder(id, patch), t('groups.notice_saved'));
 		if (!actionError) editing = false;
 	}

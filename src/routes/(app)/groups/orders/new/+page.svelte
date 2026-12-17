@@ -11,7 +11,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Select } from '#lib/components/ui/select/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import { deadlineFromInput } from '#lib/groups/format.js';
+	import { checkDeadline } from '#lib/groups/format.js';
 	import { freshLinks } from '#lib/groups/fresh-links.svelte.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
 	import { zoneStore } from '#lib/time/zone.svelte.js';
@@ -41,11 +41,10 @@
 		errors = {};
 		formError = '';
 		if (!title.trim()) errors.title = t('groups.error_title_required');
-		const deadlineIso = deadline ? deadlineFromInput(deadline, zone) : null;
-		if (deadline && !deadlineIso) errors.deadline = t('groups.error_deadline');
-		else if (deadlineIso && Date.parse(deadlineIso) <= Date.now()) errors.deadline = t('groups.error_deadline_past');
+		const { iso, error } = checkDeadline(deadline, zone);
+		if (error) errors.deadline = t(error);
 		if (errors.title || errors.deadline) return;
-		const input: OrderInput = { title: title.trim(), ...(note.trim() ? { note: note.trim() } : {}), ...(deadlineIso ? { deadline: deadlineIso } : {}), ...(catalogId ? { catalogId } : {}) };
+		const input: OrderInput = { title: title.trim(), ...(note.trim() ? { note: note.trim() } : {}), ...(iso ? { deadline: iso } : {}), ...(catalogId ? { catalogId } : {}) };
 		busy = true;
 		try {
 			const order = await api.createOrder(input);

@@ -35,3 +35,18 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** `package.json` hebt `unzipper` (unter `exceljs`, ^0.12.5) und `glob` (^14.0.6) per `overrides` an, wie schon `uuid`. Untergrenzen und Funktionsnachweis stehen in `src/lib/pwa/dependency-floor.test.ts`.
 - **Grund:** exceljs 4.4.0 ist die neueste Fassung und verlangt die alten Versionen; exceljs ist nur Test-Werkzeug (devDependency), nichts davon wird ausgeliefert. Ein Ersatz der Bibliothek wäre eine zweite Lösung ohne Nutzen.
+
+## 17.12.2026: Ungenutzte Texte fallen im Test auf
+
+- **Entscheidung:** `src/lib/i18n/i18n.test.ts` verlangt, dass jeder Schlüssel wörtlich im Quelltext steht. Zur Laufzeit zusammengesetzte Schlüssel stehen als Muster in `COMPOSED_KEYS`; wer einen neuen baut, trägt ihn dort ein.
+- **Grund:** 88 Texte waren unbemerkt liegen geblieben. Grenze: Unter einem Muster (z. B. `error.*`) fällt ein toter Schlüssel nicht auf.
+
+## 17.12.2026: Eine Fristregel für Umfragen und Bestellrunden
+
+- **Entscheidung:** Fristen aus dem Eingabefeld prüft nur `checkDeadline` (`src/lib/groups/format.ts`), auf den Neu- und Bearbeiten-Seiten.
+- **Grund:** Dieselbe Regel stand viermal da.
+
+## 17.12.2026: CI-Artefakte nur bei rotem Lauf
+
+- **Entscheidung:** Uploads nur mit `if: failure()` und `retention-days: 3`; der Build wird nicht hochgeladen.
+- **Grund:** Der Actions-Speicher war voll, `pwa-build` hat niemand heruntergeladen (das Backend-Image baut die PWA selbst).
