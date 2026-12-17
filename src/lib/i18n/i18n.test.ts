@@ -41,8 +41,12 @@ describe('localization resource', () => {
 			.map((file) => readFileSync(file, 'utf8'))
 			.join('\n');
 		const literals = new Set([...code.matchAll(/(['"`])([a-z0-9_.-]+)\1/g)].map((m) => m[2]));
-		const composed = COMPOSED_KEYS.map((key) => new RegExp(`^${key.replace(/\./g, '\\.').replace('*', '[a-zA-Z0-9_.-]+')}$`));
-		expect(Object.keys(de).filter((key) => !literals.has(key) && !composed.some((re) => re.test(key)))).toEqual([]);
+		const isComposed = (key: string) =>
+			COMPOSED_KEYS.some((pattern) => {
+				const [head, tail] = pattern.split('*');
+				return key.length > head.length + tail.length && key.startsWith(head) && key.endsWith(tail);
+			});
+		expect(Object.keys(de).filter((key) => !literals.has(key) && !isComposed(key))).toEqual([]);
 	});
 
 	it('uses English dot-separated keys and non-empty German values', () => {
