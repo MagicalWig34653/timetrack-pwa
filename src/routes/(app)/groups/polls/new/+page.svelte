@@ -14,7 +14,7 @@
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import { deadlineFromInput, isKnownZone } from '#lib/groups/format.js';
+	import { checkDeadline, isKnownZone } from '#lib/groups/format.js';
 	import { freshLinks } from '#lib/groups/fresh-links.svelte.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
 	import { addDays, isValidDate, todayLocal } from '#lib/time/dates.js';
@@ -81,9 +81,8 @@
 		if (!title.trim()) errors.title = t('groups.error_title_required');
 		const trimmedZone = zone.trim();
 		if (kind === 'date' && !isKnownZone(trimmedZone)) errors.zone = t('groups.error_zone');
-		const deadlineIso = deadline ? deadlineFromInput(deadline, zone) : null;
-		if (deadline && !deadlineIso) errors.deadline = t('groups.error_deadline');
-		else if (deadlineIso && Date.parse(deadlineIso) <= Date.now()) errors.deadline = t('groups.error_deadline_past');
+		const { iso, error } = checkDeadline(deadline, zone);
+		if (error) errors.deadline = t(error);
 		if (errors.title || errors.options || errors.deadline || errors.zone) return;
 
 		const input: PollInput = {
@@ -94,7 +93,7 @@
 			hideResults,
 			...(description.trim() ? { description: description.trim() } : {}),
 			...(kind === 'date' ? { timeZone: trimmedZone } : {}),
-			...(deadlineIso ? { deadline: deadlineIso } : {})
+			...(iso ? { deadline: iso } : {})
 		};
 		busy = true;
 		try {

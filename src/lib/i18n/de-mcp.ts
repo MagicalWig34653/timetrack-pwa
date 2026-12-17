@@ -19,8 +19,6 @@ export const deMcp = {
 	'scope.documents_read.label': 'Dokumente lesen',
 	'scope.documents_read.desc': 'Nur die Angaben zu Abwesenheitsanhängen lesen (Name, Typ, Größe), nicht den Dateiinhalt',
 	'scope.write_badge': 'Schreibzugriff',
-	'scope.write_hint': 'Dieser Zugriff kann Daten anlegen oder ändern.',
-	'scope.none': 'Kein Zugriff',
 	'scope.group': 'Zugriff',
 	'scope.preset_read': 'Nur lesen',
 	'scope.preset_write': 'Lesen und schreiben',
@@ -140,7 +138,6 @@ export const deMcp = {
 
 	'mockoauth.title': 'Mock-Client für die Anbindung',
 	'mockoauth.description': 'Nur im Mock-Modus: Erzeugt eine Autorisierungsanfrage wie ein MCP-Client und zeigt das Ergebnis der Weiterleitung.',
-	'mockoauth.client': 'Client',
 	'mockoauth.name': 'Anzeigename des Clients',
 	'mockoauth.redirect': 'Weiterleitung (redirect_uri)',
 	'mockoauth.start': 'Autorisierung starten',

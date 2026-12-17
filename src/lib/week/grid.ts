@@ -41,11 +41,6 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 export const yToMinutes = (y: number, m: GridMetrics) => m.startHour * 60 + (y / m.hourHeight) * 60;
 export const minutesToY = (minutes: number, m: GridMetrics) => ((minutes - m.startHour * 60) / 60) * m.hourHeight;
 
-/** Snapped minutes inside the visible hours (the day's last minute is 23:59, not 24:00). */
-export function snappedMinutes(y: number, m: GridMetrics, step: number): number {
-	return clamp(snap(yToMinutes(y, m), step), m.startHour * 60, Math.min(m.endHour * 60, LAST_MINUTE));
-}
-
 export function blockRect(range: MinuteRange, m: GridMetrics): { top: number; height: number } {
 	return { top: minutesToY(range.start, m), height: ((range.end - range.start) / 60) * m.hourHeight };
 }
@@ -93,14 +88,6 @@ export function clampGroupDelta(ranges: MinuteRange[], delta: number): number {
 	const highest = LAST_MINUTE - Math.max(...ranges.map((r) => r.end));
 	return clamp(delta, lowest, Math.max(lowest, highest));
 }
-
-/** Keyboard nudge of a whole range or one edge. */
-export function nudgeRange(range: MinuteRange, part: 'both' | 'start' | 'end', deltaMinutes: number, bounds?: MinuteRange): MinuteRange {
-	if (part === 'both') return moveRange(range, deltaMinutes, 1);
-	return resizeRange(range, part, (part === 'start' ? range.start : range.end) + deltaMinutes, 1, bounds);
-}
-
-export const rangesOverlap = (a: MinuteRange, b: MinuteRange) => a.start < b.end && b.start < a.end;
 
 /** Hours to show: the default window, widened to whole hours around every block. */
 export function visibleHours(blocks: MinuteRange[], defaults = { start: DEFAULT_START_HOUR, end: DEFAULT_END_HOUR }): { startHour: number; endHour: number } {

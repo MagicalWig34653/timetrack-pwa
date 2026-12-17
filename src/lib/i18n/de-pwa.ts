@@ -25,7 +25,6 @@ export const dePwa = {
 	'notifications.deleted': 'Hinweis gelöscht.',
 	'notifications.load_more': 'Weitere laden',
 	'notifications.unread_label': 'ungelesen',
-	'notifications.open': 'Öffnen',
 	'notifications.settings_link': 'Einstellungen für Hinweise und Push',
 	'notifications.kind.running_timer': 'Laufender Timer',
 	'notifications.kind.pending_suggestions': 'Offene Vorschläge',

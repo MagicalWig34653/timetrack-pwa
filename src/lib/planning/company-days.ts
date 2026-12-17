@@ -1,4 +1,4 @@
-import type { CalendarDay, CompanyDay, CompanyDayTreatment } from '#lib/api/types.js';
+import type { CompanyDay, CompanyDayTreatment } from '#lib/api/types.js';
 import { t } from '#lib/i18n/index.js';
 
 /** Company days (N4, contract 0.32.0, ADR-0029): fixed month/day rules per account, e.g. 24.12. and 31.12. */
@@ -79,6 +79,3 @@ export function holidayHint(name: string, treatment: 'half' | 'full' | null | un
 	if (treatment === 'full') return t('company.hint_full', { name });
 	return name;
 }
-
-/** Treatment of the company-day entry in a calendar list (builtin holiday with `companyTreatment`). */
-export const treatmentOf = (day: Pick<CalendarDay, 'companyTreatment'>): 'half' | 'full' | null => day.companyTreatment ?? null;

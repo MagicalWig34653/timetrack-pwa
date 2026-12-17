@@ -4,7 +4,6 @@ export const deVacationPlanner = {
 	'planner.description': 'Vorschläge, wie du mit wenigen Urlaubstagen möglichst viele freie Tage bekommst. Die Vorschläge ändern nichts, bevor du sie übernimmst.',
 	'planner.back': 'Zurück zum Urlaubskonto',
 	'planner.open': 'Urlaub planen',
-	'planner.open_text': 'Brückentage und lange Auszeiten finden, die dein Urlaubskonto schonen.',
 
 	'planner.budget_title': 'Dein Budget {year}',
 	'planner.budget_entitlement': 'Anspruch',

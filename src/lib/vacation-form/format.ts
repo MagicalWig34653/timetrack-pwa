@@ -17,5 +17,3 @@ export function formatDaysDe(days: number): string {
 	const rounded = Math.round(days * 2) / 2;
 	return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace('.', ',');
 }
-
-export const halfDaysToDays = (halfDays: number) => halfDays / 2;

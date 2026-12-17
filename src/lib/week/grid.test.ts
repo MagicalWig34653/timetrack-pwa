@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockRect, boxBetween, boxesIntersect, clock, columnAt, FINE_MINUTES, FREE_MINUTES, minutesToY, moveRange, nudgeRange, paintRange, rangesOverlap, resizeRange, SNAP_MINUTES, snap, snappedMinutes, stepFor, visibleHours, yToMinutes } from './grid.js';
+import { blockRect, boxBetween, boxesIntersect, clock, columnAt, FINE_MINUTES, FREE_MINUTES, minutesToY, moveRange, paintRange, resizeRange, SNAP_MINUTES, snap, stepFor, visibleHours, yToMinutes } from './grid.js';
 
 const m = { startHour: 5, endHour: 23, hourHeight: 48 };
 
@@ -19,9 +19,6 @@ describe('snapping', () => {
 		expect(yToMinutes(0, m)).toBe(300);
 		expect(yToMinutes(48, m)).toBe(360);
 		expect(minutesToY(360, m)).toBe(48);
-		expect(snappedMinutes(50, m, 15)).toBe(360);
-		expect(snappedMinutes(-200, m, 15)).toBe(300);
-		expect(snappedMinutes(99_999, m, 15)).toBe(23 * 60);
 	});
 	it('computes block rectangles', () => {
 		expect(blockRect({ start: 8 * 60, end: 16 * 60 + 30 }, m)).toEqual({ top: 144, height: 408 });
@@ -69,18 +66,11 @@ describe('moving and resizing', () => {
 		expect(resizeRange({ start: 480, end: 960 }, 'start', 950, 15)).toEqual({ start: 945, end: 960 });
 		expect(resizeRange({ start: 480, end: 960 }, 'start', -10, 15)).toEqual({ start: 0, end: 960 });
 	});
-	it('nudges by keyboard', () => {
-		expect(nudgeRange({ start: 480, end: 960 }, 'both', 15)).toEqual({ start: 495, end: 975 });
-		expect(nudgeRange({ start: 480, end: 960 }, 'end', -15)).toEqual({ start: 480, end: 945 });
-		expect(nudgeRange({ start: 480, end: 960 }, 'start', 5)).toEqual({ start: 485, end: 960 });
-	});
+
 });
 
-describe('overlap, hours, boxes', () => {
-	it('detects overlap but not touching ranges', () => {
-		expect(rangesOverlap({ start: 0, end: 60 }, { start: 30, end: 90 })).toBe(true);
-		expect(rangesOverlap({ start: 0, end: 60 }, { start: 60, end: 90 })).toBe(false);
-	});
+describe('hours, boxes', () => {
+
 	it('widens the visible hours around blocks', () => {
 		expect(visibleHours([])).toEqual({ startHour: 5, endHour: 23 });
 		expect(visibleHours([{ start: 3 * 60 + 30, end: 23 * 60 + 15 }])).toEqual({ startHour: 3, endHour: 24 });

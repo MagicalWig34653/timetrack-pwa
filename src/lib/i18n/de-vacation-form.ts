@@ -44,8 +44,6 @@ export const deVacationForm = {
 	'vform.fields_suggest_done': '{count} Vorschläge eingetragen. Bitte prüfe sie in der Vorschau.',
 	'vform.fields_suggest_none': 'Zu den Feldnamen gab es keine Vorschläge.',
 	'vform.fields_clear': 'Zuordnung leeren',
-	'vform.field_name': 'Feld',
-	'vform.field_type': 'Art',
 	'vform.field_page': 'Seite',
 	'vform.field_source': 'Angabe',
 	'vform.field_none': '– leer lassen –',
@@ -73,7 +71,6 @@ export const deVacationForm = {
 	'vform.overlay_remove': 'Position entfernen',
 	'vform.overlay_empty': 'Noch keine Textpositionen.',
 	'vform.overlay_toggle_show': 'Textpositionen setzen',
-	'vform.overlay_toggle_hide': 'Seitenansicht ausblenden',
 
 	'vform.preview_title': 'Vorschau mit Beispieldaten',
 	'vform.preview_hint': 'Beispielwerte, keine echten Angaben. Die Vorschau zeigt das Formular so, wie es später gefüllt wird.',
@@ -125,8 +122,6 @@ export const deVacationForm = {
 	'vform.dialog_loading': 'Daten werden zusammengestellt …',
 	'vform.dialog_no_template': 'Du hast noch keine Vorlage hochgeladen.',
 	'vform.dialog_open_settings': 'Vorlage einrichten',
-	'vform.dialog_working_days': 'Arbeitstage: {days}',
-	'vform.dialog_rest': 'Resttage vor dem Antrag: {before}, danach: {after}',
 	'vform.dialog_substitute': 'Vertreter',
 	'vform.dialog_substitute_hint': 'Wird nur in dieses PDF geschrieben, nicht gespeichert.',
 	'vform.dialog_free_title': 'Freie Tage im Zeitraum',
@@ -145,5 +140,4 @@ export const deVacationForm = {
 	'vform.dialog_error': 'Das PDF konnte nicht erstellt werden.',
 	'vform.dialog_stale_balance': 'Die Resttage stammen vom Urlaubskonto des Jahres {year}.',
 	'vform.settings_link': 'Vorlage für den Urlaubsantrag',
-	'vform.planner_hint': 'Urlaubsantrag erstellen für {start} bis {end}'
 } as const;

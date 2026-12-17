@@ -40,7 +40,6 @@ export const deReports = {
 	'reports.day.empty': 'Keine Einträge',
 	'reports.day.total': 'Summe {duration} h',
 	'reports.entry.draft_badge': 'KI-Entwurf',
-	'reports.entry.no_notes': 'Keine Notizen',
 	'reports.entry.edit': 'Bearbeiten',
 	'reports.entry.edit_label': 'Eintrag „{name}“ bearbeiten',
 	'reports.entry.delete': 'Löschen',
@@ -92,7 +91,6 @@ export const deReports = {
 	// sources
 	'reports.sources.title': 'Quellen',
 	'reports.sources.text': 'Notizen und Dateien, aus denen du den Bericht schreibst. Nur du siehst sie, sie werden nicht automatisch in Einträge übernommen.',
-	'reports.sources.count': '{count} in dieser Woche',
 	'reports.sources.list': 'Quellen der Woche',
 	'reports.sources.empty': 'Noch keine Quellen.',
 	'reports.sources.note': 'Notiz',
@@ -111,7 +109,6 @@ export const deReports = {
 	'reports.sources.note_required': 'Bitte eine Notiz eingeben.',
 	'reports.sources.note_too_long': 'Die Notiz darf höchstens 4000 Zeichen lang sein.',
 	'reports.sources.file_kind': 'Datei',
-	'reports.sources.note_kind': 'Notiz',
 
 	// dashboard teaser
 	'reports.teaser.title': 'Berichtsheft',

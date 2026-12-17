@@ -43,8 +43,3 @@ export function shiftWeek({ year, week }: IsoWeek, delta: number): IsoWeek {
 export function compareWeeks(a: IsoWeek, b: IsoWeek): number {
 	return a.year !== b.year ? a.year - b.year : a.week - b.week;
 }
-
-/** "KW 42/2026" */
-export function formatWeekLabel({ year, week }: IsoWeek): string {
-	return `KW ${week}/${year}`;
-}
