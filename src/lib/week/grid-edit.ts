@@ -55,8 +55,6 @@ export type Clip = ClipItem[];
 
 const sorted = (blocks: DraftBlock[]): DraftBlock[] => [...blocks].sort((a, b) => (parseClock(a.start) ?? 0) - (parseClock(b.start) ?? 0) || (parseClock(a.end) ?? 0) - (parseClock(b.end) ?? 0));
 
-export const isTimedBlock = (block: DraftBlock): boolean => validRanges([block]).length === 1;
-
 /** The valid blocks of a day with their ids and ranges, in list order. */
 export function blocksOf(draft: DayDraft): { id: BlockId; index: number; range: MinuteRange; block: DraftBlock }[] {
 	const list: { id: BlockId; index: number; range: MinuteRange; block: DraftBlock }[] = [];
@@ -506,4 +504,3 @@ export function pasteClip(drafts: DayDraft[], ctx: EditCtx, clip: Clip, targetDa
 	}
 	return result;
 }
-

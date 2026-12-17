@@ -104,7 +104,6 @@ export const deWeekGrid = {
 	'wg.did_copy_days': 'Auf {count} Tag(e) kopiert.',
 
 	'wg.issues': 'Hinweise zu den Arbeitszeitgrenzen',
-	'wg.issues_note': 'Hinweise nach dem Rechtsprofil {profile}; sie hindern das Speichern nicht.',
 	'wg.issue.daily_max': '{day}: {time} Std. netto, über der Tagesgrenze des Rechtsprofils.',
 	'wg.issue.weekly_max': '{day}: Die geplante Wochensumme überschreitet die Grenze des Rechtsprofils.',
 	'wg.issue.five_day_week': '{day}: Mehr als fünf geplante Arbeitstage in dieser Woche.',

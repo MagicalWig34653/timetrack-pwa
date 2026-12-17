@@ -1,4 +1,4 @@
-import type { PlanBlockKind, PlanTimeBlock } from '#lib/api/types.js';
+import type { PlanTimeBlock } from '#lib/api/types.js';
 import { blockKindLabel } from '#lib/planning/labels.js';
 
 /** Minimal block shape: share views carry start, end and kind only. */
@@ -30,8 +30,6 @@ export function gapMinutes(blocks: ShownBlock[]): number {
 	for (let i = 1; i < ordered.length; i++) gaps += Math.max(0, minutes(ordered[i].start) - minutes(ordered[i - 1].end));
 	return gaps;
 }
-
-export const KIND_ORDER: PlanBlockKind[] = ['work', 'school', 'travel', 'office', 'home', 'customer'];
 
 /**
  * True when a day's blocks are worth listing one by one: different kinds, or more than two blocks. Two blocks of one kind

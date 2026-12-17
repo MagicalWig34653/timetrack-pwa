@@ -148,10 +148,3 @@ export function sortAbsences(list: Absence[], sort: AbsenceSort): Absence[] {
 export function applyFilters(list: Absence[], f: AbsenceFilters, counts: AttachmentCounts = {}): Absence[] {
 	return sortAbsences(list.filter((a) => matches(a, f, counts)), f.sort);
 }
-
-/** Per-kind counts of the list as filtered by everything except the kind (for the kind select). */
-export function countBy<K extends string>(list: Absence[], key: (a: Absence) => K): Partial<Record<K, number>> {
-	const out: Partial<Record<K, number>> = {};
-	for (const a of list) out[key(a)] = (out[key(a)] ?? 0) + 1;
-	return out;
-}

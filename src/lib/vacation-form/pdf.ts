@@ -1,6 +1,6 @@
 import { PDFCheckBox, PDFDocument, PDFDropdown, PDFTextField, StandardFonts, rgb, type PDFField } from 'pdf-lib';
 import { resolveBinding } from './sources';
-import type { FormMapping, RequestData, TargetKind } from './types';
+import type { FormMapping, RequestData } from './types';
 
 import { PdfError, validatePdfBytes } from './pdf-limits';
 
@@ -31,8 +31,6 @@ export interface PdfInfo {
 	pages: { width: number; height: number }[];
 	fields: DetectedField[];
 }
-
-export const targetKindOf = (type: DetectedFieldType): TargetKind | null => (type === 'other' ? null : type);
 
 function typeOf(field: PDFField): DetectedFieldType {
 	if (field instanceof PDFTextField) return 'text';

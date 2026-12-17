@@ -39,7 +39,6 @@ export const deP12 = {
 	'trash.reason': 'Stornogrund',
 	'trash.reason_text': 'Grund: {reason}',
 	'error.purge_scope_required': 'Für das Löschen fehlt die Auswahl.',
-	'trash.corrected': 'korrigiert',
 	'trash.absences_hint': 'Stornierte Abwesenheiten findest du unter Abwesenheiten (Status „Storniert“).',
 
 	'error.segment_not_cancelled': 'Dieser Eintrag ist nicht storniert und kann nicht endgültig gelöscht werden.',
@@ -101,8 +100,6 @@ export const deP12 = {
 
 	'stats.series.actual': 'Ist',
 	'stats.series.target': 'Soll',
-	'stats.series.over': 'Mehrzeit',
-	'stats.series.under': 'Minderzeit',
 	'stats.series.balance': 'Saldo',
 	'stats.series.start': 'Beginn',
 	'stats.series.end': 'Ende',

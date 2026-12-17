@@ -1,7 +1,6 @@
 // German UI texts for package P1 (ADR-0019): profile page, grouped settings navigation and the guided setup.
 export const deProfile = {
 	'nav.profile': 'Profil',
-	'nav.onboarding': 'Einrichtung',
 	'nav.settings_group.account': 'Profil & Sicherheit',
 	'nav.settings_group.work': 'Arbeitszeit & Urlaub',
 	'nav.settings_group.places': 'Orte & Automatik',
@@ -57,7 +56,6 @@ export const deProfile = {
 	'home.setup_banner': 'Richte dein Konto in wenigen Schritten ein: Arbeitszeit, Pausen, Berufsschule und Urlaub.',
 	'home.setup_start': 'Einrichtung starten',
 	'home.setup_dismiss': 'Nicht mehr anzeigen',
-	'home.setup_later': 'Nicht jetzt',
 
 	'onboarding.title': 'Einrichtung',
 	'onboarding.description': 'Wir füllen sinnvolle Werte vor. Das sind Vorschläge, keine Entscheidungen: Du prüfst sie und bestätigst sie mit „Weiter“.',
@@ -128,7 +126,6 @@ export const deProfile = {
 	'onboarding.summary.title': 'Zusammenfassung',
 	'onboarding.summary.text': 'Prüfe die Angaben. Erst mit „Einrichtung abschließen“ wird gespeichert.',
 	'onboarding.summary.skipped': 'Übersprungen, es wird nichts geändert',
-	'onboarding.summary.unchanged': 'Unverändert',
 	'onboarding.summary.model': '{weekly} pro Woche an {days}, Tages-Soll {daily}, gültig ab {from}',
 	'onboarding.summary.rounding_on': 'Rundung: {minutes} Minuten, nur erster Beginn und letztes Ende',
 	'onboarding.summary.rounding_off': 'Rundung: aus',

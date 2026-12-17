@@ -12,8 +12,6 @@ import { formatDelta, formatDuration } from '#lib/time/format.js';
 
 /** Presentation rules of the week overview (K1, ADR-0021); pure so they can be unit tested. */
 
-export const WEEK_MARKS: WeekMark[] = ['work', 'school', 'vacation', 'sick', 'holiday', 'excused', 'off'];
-
 export const weekMarkLabel = (mark: WeekMark) => t(`weekview.mark.${mark}`);
 export const planModeShort = (mode: PlanMode) => t(`plan.mode.${mode}`);
 

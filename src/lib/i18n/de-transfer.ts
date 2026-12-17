@@ -75,7 +75,6 @@ export const deTransfer = {
 	'import.upload_note': 'Das Hochladen legt noch keine Zeiten an.',
 
 	// import: sheet and header row
-	'import.sheet_title': 'Blatt und Kopfzeile',
 	'import.sheet_label': 'Blatt',
 	'import.sheet_one': 'Blatt: {name}',
 	'import.header_title': 'Kopfzeile',
@@ -149,7 +148,6 @@ export const deTransfer = {
 	'import.templates_unavailable': 'Vorlagen sind auf diesem Server noch nicht verfügbar.',
 
 	// import: preview
-	'import.preview_title': 'Vorschau',
 	'import.preview_text': 'So würde die Datei übernommen. Es ist noch nichts gespeichert.',
 	'import.count_rows': 'Zeilen geprüft',
 	'import.count_valid': 'Neue Einträge',
@@ -157,7 +155,6 @@ export const deTransfer = {
 	'import.count_errors': 'Fehlerzeilen',
 	'import.duplicates_note': 'Duplikate sind Einträge, die es schon gibt (gleicher Beginn, gleiches Ende, gleiche Art). Sie werden übersprungen, so entstehen bei erneutem Import keine Doppelten.',
 	'import.errors_title': 'Fehlerzeilen',
-	'import.errors_row': 'Zeile {row}',
 	'import.errors_col_row': 'Zeile',
 	'import.errors_col_problem': 'Problem',
 	'import.sample_table_title': 'Beispiele der neuen Einträge',
@@ -180,7 +177,6 @@ export const deTransfer = {
 	'import.back_mapping': 'Zurück zur Zuordnung',
 
 	// import: confirm
-	'import.confirm_title': 'Import bestätigen',
 	'import.confirm_text': 'Bis hierhin wurde nichts gespeichert. Mit „Übernehmen“ werden die neuen Einträge in einem Schritt angelegt.',
 	'import.confirm_summary': '{created} neue Einträge werden angelegt, {duplicates} Duplikate übersprungen.',
 	'import.confirm_errors': '{errors} Fehlerzeilen sind in der Vorschau. Sie werden nicht übernommen.',
@@ -192,7 +188,6 @@ export const deTransfer = {
 	'import.rollback_hint': 'Du kannst die Übernahme danach zurücknehmen, solange die Einträge unverändert sind.',
 
 	// import: result
-	'import.result_title': 'Import abgeschlossen',
 	'import.result_created': '{count} Einträge angelegt',
 	'import.result_skipped': '{count} übersprungen (Duplikate oder ausgelassene Fehlerzeilen)',
 	'import.result_none_created': 'Es wurden keine neuen Einträge angelegt. Wahrscheinlich war die Datei schon importiert.',
@@ -240,7 +235,6 @@ export const deTransfer = {
 	'storage.quota_files': 'Höchstzahl Dateien je Konto',
 	'storage.quota_bytes_issue': 'Gib eine ganze Größe von 0 oder mehr an (0 = unbegrenzt).',
 	'storage.quota_files_issue': 'Gib eine ganze Zahl von 0 bis 1 000 000 an (0 = unbegrenzt).',
-	'storage.quota_unlimited': 'Unbegrenzt',
 	'storage.local_title': 'Lokaler Pfad',
 	'storage.local_path': 'Verzeichnis auf dem Server',
 	'storage.local_hint': 'Nötig, wenn eine Regel „Lokaler Pfad“ verwendet. Dateien liegen nur unterhalb dieses Verzeichnisses.',

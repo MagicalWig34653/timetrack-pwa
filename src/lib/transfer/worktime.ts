@@ -19,15 +19,6 @@ export const DEFAULT_WORKTIME_RULES: WorktimeRemarkRule[] = [
 	{ pattern: '^bs$', action: 'school' }
 ];
 
-export const DEFAULT_WORKTIME_OPTIONS = {
-	pauseMode: 'split',
-	pauseMinutes: null,
-	pauseStart: '12:00',
-	roundToMinutes: true,
-	holidayTimes: 'discard',
-	partialCredit: 'work'
-} as const satisfies WorktimeOptions;
-
 /** Errors that only warn: the day is imported (as one segment) and the commit is not blocked. */
 export const WARNING_CODES: string[] = ['pause_exceeds_day', 'holiday_times_discarded', 'credit_partial_as_work', 'school_on_holiday'];
 /** Partial credit: net time deviating more than this from the day target is work (C23). */

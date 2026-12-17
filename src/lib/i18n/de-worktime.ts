@@ -32,7 +32,6 @@ export const deWorktime = {
 	'import.template_file_note': 'Es ist das Blatt für {year}. Bereits eingetragene Feiertage oder geplante Abwesenheiten sind schon enthalten.',
 
 	// preview: what will happen, in plain words
-	'worktime.summary_title': 'Das wird importiert',
 	'worktime.summary_lead': 'Das wird importiert: {parts}.',
 	'worktime.summary_work': '{count} Arbeitstage',
 	'worktime.summary_work_one': '1 Arbeitstag',
@@ -77,7 +76,6 @@ export const deWorktime = {
 	'worktime.customize_reset': 'Zurücksetzen auf Empfehlung',
 	'worktime.customize_reset_done': 'Alles steht wieder auf der Empfehlung.',
 	'worktime.customize_changed': 'Geändert',
-	'worktime.recommended': '(empfohlen)',
 	'worktime.example': 'Beispiel: {text}',
 
 	'worktime.pause_mode': 'Pause im Arbeitstag',
@@ -101,7 +99,6 @@ export const deWorktime = {
 	'worktime.round_hint': 'Excel speichert manchmal Sekundenreste. Mit diesem Haken zählen nur ganze Minuten.',
 	'worktime.round_example': 'Aus 08:00:20 wird 08:00.',
 
-	'worktime.days_title': 'Feiertage und Gutschriften',
 	'worktime.holiday_times': 'Zeiten an Feiertagen',
 	'worktime.holiday_times_text': 'Was passiert, wenn an einem Feiertag eine Arbeits- oder Schulzeit in der Tabelle steht.',
 	'worktime.holiday_times_discard': 'Nicht übernehmen (empfohlen)',
@@ -145,7 +142,6 @@ export const deWorktime = {
 	'worktime.rules_empty': 'Keine Zeilen: Jede Bemerkung gilt als Arbeitszeit.',
 	'worktime.templates_title': 'Eigene Vorlagen',
 	'worktime.templates_text': 'Speichere deine Einstellungen unter einem Namen, um sie beim nächsten Import mit einem Klick zu laden. Die Datei selbst wird nicht gespeichert.',
-	'worktime.template_hint': 'Eine Vorlage merkt sich Einstellungen und Bemerkungen, nicht die Datei.',
 	'worktime.template_applied': 'Vorlage „{name}“ geladen. Die Vorschau wurde aktualisiert.',
 
 	'worktime.action.work': 'Arbeitszeit',
@@ -165,7 +161,6 @@ export const deWorktime = {
 	'worktime.issue.pause_start': 'Bitte gib die Pausenzeit als Uhrzeit an, zum Beispiel 12:00.',
 	'worktime.issues_title': 'Bitte korrigiere unter „Anpassen“:',
 
-	'worktime.preview_title': 'Was aus der Tabelle wird',
 	'worktime.count_days': 'Tage mit Eintrag',
 	'worktime.count_segments': 'Zeitabschnitte',
 	'worktime.count_absences': 'Freie Tage (Zeiträume)',
@@ -204,7 +199,6 @@ export const deWorktime = {
 	'worktime.warning.pause_exceeds_day': 'An manchen Tagen ist der Eintrag nicht länger als die Pause.',
 	'worktime.warning.pause_exceeds_day_text': 'Diese Tage werden als ein einziger Abschnitt ohne Pause importiert.',
 	'worktime.warning.pause_exceeds_day_todo': 'Nein. Schau nur kurz nach, ob in der Tabelle eine Uhrzeit falsch eingetragen ist.',
-	'worktime.confirm_summary': 'Es werden {segments} Zeitabschnitte, {absences} freie Zeiträume und {customDays} eigene Feiertage angelegt. {duplicates} Einträge gibt es schon.',
 
 	// result and the one next step: the work model
 	'worktime.result_title': 'Der Import ist fertig',

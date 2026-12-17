@@ -33,12 +33,6 @@ export function yearRange(today: string): { from: string; to: string } {
 	return { from: `${year}-01-01`, to: `${year}-12-31` };
 }
 
-export const EXPORT_MIME: Record<'xlsx' | 'pdf' | 'csv', string> = {
-	xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-	pdf: 'application/pdf',
-	csv: 'text/csv'
-};
-
 /** Fallback when the server sends no Content-Disposition filename. */
 export function fallbackExportName(from: string, to: string, format: string): string {
 	return `Arbeitszeit_${from}_${to}.${format}`;

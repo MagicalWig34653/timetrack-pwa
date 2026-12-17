@@ -1,4 +1,4 @@
-import type { MailCheckStep, MailStatus, MailStepId } from '#lib/api/types.js';
+import type { MailStatus, MailStepId } from '#lib/api/types.js';
 import type { MessageKey } from '#lib/i18n/index.js';
 
 export const STEP_IDS: MailStepId[] = ['dns', 'tcp', 'tls', 'ehlo', 'auth', 'mailFrom'];
@@ -30,8 +30,4 @@ export function setupExample(): string {
 /** Steps shown while the single response is on its way: all pending. */
 export function pendingSteps(): { id: MailStepId }[] {
 	return STEP_IDS.map((id) => ({ id }));
-}
-
-export function stepProblemAdvice(step: MailCheckStep): string | null {
-	return step.status === 'failed' && step.problem ? step.problem.advice : null;
 }

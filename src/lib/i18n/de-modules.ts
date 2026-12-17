@@ -29,12 +29,10 @@ export const deModules = {
 	'modules.switch_label': '{name} nutzen',
 	'modules.saved': 'Gespeichert.',
 	'modules.unavailable': 'Dieser Server unterstützt Modulschalter noch nicht. Alle Funktionen stehen zur Verfügung.',
-	'modules.load_error': 'Die Module konnten nicht geladen werden.',
 
 	'modules.disabled_title': 'Dieses Modul ist deaktiviert',
 	'modules.disabled_account': 'Das Modul „{name}“ ist für dein Konto ausgeschaltet. Du kannst es in den Einstellungen wieder einschalten, deine Daten sind noch da.',
 	'modules.disabled_server': 'Das Modul „{name}“ wurde für diesen Server abgeschaltet und kann derzeit nicht genutzt werden.',
-	'modules.disabled_generic': 'Dieses Modul ist ausgeschaltet.',
 	'modules.disabled_settings': 'Zu den Moduleinstellungen',
 	'modules.disabled_home': 'Zur Startseite',
 

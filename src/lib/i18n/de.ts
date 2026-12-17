@@ -192,7 +192,6 @@ export const de = {
 	'recovery.email.unconfirmed': 'Deine Kontomail ist noch nicht bestätigt. Bestätige sie zuerst im Profil.',
 	'recovery.email.confirm_in_profile': 'Zum Profil',
 	'recovery.email.enable': 'Per E-Mail wiederherstellen',
-	'recovery.email.send_code': 'Code senden',
 	'recovery.email.code_sent': 'Wir haben einen Bestätigungscode an deine Kontomail gesendet.',
 	'recovery.email.code_label': 'Bestätigungscode',
 	'recovery.email.verify': 'Bestätigen',
@@ -273,7 +272,6 @@ export const de = {
 	'common.none': 'Keine',
 	'common.off': 'Aus',
 
-	'nav.time': 'Zeit',
 	'nav.suggestions': 'Vorschläge',
 	'nav.settings': 'Einstellungen',
 	'nav.work_model': 'Arbeitsmodell',
@@ -357,7 +355,6 @@ export const de = {
 
 	'home.today': 'Heute',
 	'home.open_day': 'Tag im Detail',
-	'home.balance': 'Zeitkonto',
 	'home.balance_since': 'Seit {date}',
 	'home.balance_no_start': 'Noch kein Anfangsstand festgelegt.',
 	'home.balance_provisional': 'vorläufig, ein abgeschlossener Tag ist noch nicht endgültig bewertet',
@@ -406,19 +403,6 @@ export const de = {
 	'datenav.today': 'Heute',
 	'datenav.jump': 'Springen zu',
 	'datenav.day_label': 'Tag wechseln',
-	'datenav.week_label': 'Woche wechseln',
-
-	'week.title': 'Zeit',
-	'week.range': 'Woche vom {from} bis {to}',
-	'week.no_entries': 'Keine Einträge',
-	'week.weekend': 'Wochenende',
-	'week.target_short': 'Soll',
-	'week.evaluated_short': 'Ist',
-	'week.hints': '{count} Hinweis(e)',
-	'week.total_target': 'Soll bisher',
-	'week.total_evaluated': 'Bewertet bisher',
-	'week.total_delta': 'Differenz',
-	'week.note': 'Zukünftige Tage zählen nicht in die Summen. Heutige Werte sind vorläufig.',
 
 	'day_detail.title': 'Tag',
 	'day_detail.description': 'Rohzeit, Korrekturen und Bewertung dieses Tages.',

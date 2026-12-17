@@ -149,7 +149,4 @@ export const apiSource: StatsSource = {
 };
 
 /** The source in use. */
-export let statsSource: StatsSource = apiSource;
-export function useStatsSource(source: StatsSource) {
-	statsSource = source;
-}
+export const statsSource: StatsSource = apiSource;

@@ -90,7 +90,6 @@ export const deDesign = {
 	'appearance.glow_desc_subtle': 'Hauptaktionen, aktive Einträge und der laufende Timer haben einen kaum sichtbaren Schein.',
 	'appearance.glow_desc_medium': 'Größerer Schein, farbige Kartenkanten, leuchtende Statusfarben und ein Farbhauch im Seitenkopf.',
 	'appearance.glow_desc_strong': 'Wie Mittel, dazu ein weicher Farbverlauf im Hintergrund und der Hauptbereich als gläserne Fläche.',
-	'appearance.glow_label_short': 'Leuchteffekt',
 	'appearance.glow_preview': 'Vorschau Leuchteffekt',
 	'appearance.glow_preview_card': 'Beispielkarte',
 	'appearance.accent_white_hint': 'Aa zeigt die Schriftfarbe auf der Fläche: weiße Schrift bei den dunkleren Tönen.',
@@ -103,7 +102,5 @@ export const deDesign = {
 	'kpi.target_hint': 'Vorgabe für heute',
 	'kpi.actual_hint': 'Bewertete Arbeitszeit',
 	'kpi.balance_hint': 'Ist minus Soll heute',
-	'kpi.account_hint': 'Gesamtstand',
 
-	'banner.dismiss': 'Hinweis schließen'
 } as const;

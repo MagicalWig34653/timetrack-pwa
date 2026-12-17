@@ -7,7 +7,6 @@ export const deCompanyDays = {
 	'company.treatment.full': 'Ganzer Tag',
 	'company.treatment_label': 'Behandlung von {name}',
 	'company.date': 'Datum',
-	'company.date_hint': 'Tag und Monat, zum Beispiel 12.06.; gilt jedes Jahr.',
 	'company.name': 'Name',
 	'company.name_placeholder': 'Betriebsfreier Tag',
 	'company.own_title': 'Eigene Betriebstage',
@@ -22,6 +21,4 @@ export const deCompanyDays = {
 	'company.error_max': 'Es sind höchstens {max} Regeln möglich.',
 	'company.hint_half': '{name} – halber Betriebstag, Soll halbiert',
 	'company.hint_full': '{name} – Betriebstag, wie ein Feiertag',
-	'company.badge_half': '{name} ½',
-	'company.legend_half': 'Halber Betriebstag'
 } as const;

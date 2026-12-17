@@ -1,4 +1,3 @@
-import { formatBytes } from './bytes';
 
 /** ADR-0006 whitelist: pdf, png, jpg, heic, txt. The server also sniffs the content; this only catches the obvious early. */
 export const ATTACHMENT_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'heic', 'txt'] as const;
@@ -11,9 +10,4 @@ export function extensionOf(name: string): string {
 
 export function isAllowedAttachment(file: { name: string }): boolean {
 	return (ATTACHMENT_EXTENSIONS as readonly string[]).includes(extensionOf(file.name));
-}
-
-/** "krankmeldung.pdf (1,5 MiB)" */
-export function describeFile(file: { name: string; size: number }): string {
-	return `${file.name} (${formatBytes(file.size)})`;
 }

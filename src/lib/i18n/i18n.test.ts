@@ -16,7 +16,35 @@ function sourceFiles(dir: string): string[] {
 	});
 }
 
+// Keys built at runtime (template literals); `*` stands for the variable part.
+const COMPOSED_KEYS = [
+	'absence.document.*', 'absence.kind.*', 'absence.recorded_hint_*', 'absence.status.*', 'absences.attachment.*', 'absences.sort.*',
+	'account_time.kind.*', 'accounts.role.*', 'accounts.state.*', 'apns.probe.*', 'apnsdev.env.*', 'apnsdev.platform.*',
+	'appearance.glow_desc_*', 'automation.*', 'automation_hint.*', 'calendar.state.*', 'company.treatment.*', 'conflict.*',
+	'day.mark_source_*', 'day.off_booking_*', 'error.*', 'export.error_*', 'export.format_*', 'feeds.part.*', 'feeds.part_text.*',
+	'hint.*', 'import.conflict_type.*', 'import.error.*', 'import.issue.*', 'import.step.*', 'invitations.status.*', 'kind.*',
+	'legal.profile.*', 'legal.warning.*', 'mail.step.*', 'mark.*', 'module.*.desc', 'module.*.name', 'notif_settings.*_desc',
+	'notifications.kind.*', 'oidc.error.*', 'onboarding.part.*', 'onboarding.step.*', 'place_kind.*', 'plan.hint.*',
+	'plan.kind.*', 'plan.mode.*', 'planner.conflict.*', 'planner.kind.*', 'profile.setup_state_*', 'recover.method.*',
+	'recover.method_hint.*', 'recover.proof_intro.*', 'recover.proof_label.*', 'school.check.*', 'scope.*.desc',
+	'scope.*.label', 'share.scope.*', 'share.scope_text.*', 'source.*', 'stats.gran.*', 'stats.range.*', 'storage.backend.*', 'storage.issue.*',
+	'trigger.action.*', 'trigger.action_text.*', 'vform.pdf_error.*', 'vform.replace.*', 'vform.source_group.*',
+	'vform.type.*', 'webauthn.*', 'weekday.*', 'weekplan.blocked.*', 'weekplan.offday_hint.*', 'weekplan.problem.*',
+	'weekview.mark.*', 'weekview.vacation.hint.*', 'weekview.vacation.status.*', 'wg.help.*', 'wg.issue.*',
+	'worktime.action.*', 'worktime.date_system_*', 'worktime.issue.*', 'worktime.warning.*'
+];
+
 describe('localization resource', () => {
+	it('has no unused keys', () => {
+		const code = sourceFiles('src')
+			.filter((file) => !/[\\/]i18n[\\/]de[^\\/]*\.ts$/.test(file))
+			.map((file) => readFileSync(file, 'utf8'))
+			.join('\n');
+		const literals = new Set([...code.matchAll(/(['"`])([a-z0-9_.-]+)\1/g)].map((m) => m[2]));
+		const composed = COMPOSED_KEYS.map((key) => new RegExp(`^${key.replace(/\./g, '\\.').replace('*', '[a-zA-Z0-9_.-]+')}$`));
+		expect(Object.keys(de).filter((key) => !literals.has(key) && !composed.some((re) => re.test(key)))).toEqual([]);
+	});
+
 	it('uses English dot-separated keys and non-empty German values', () => {
 		for (const [key, value] of Object.entries(de)) {
 			expect(key, key).toMatch(/^[a-z0-9_.-]+$/);
