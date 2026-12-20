@@ -4,7 +4,7 @@ Enthalten sind die Laufzeitabhängigkeiten, die im Browser gebündelten Pakete u
 
 ========================================================================
 Package: @fontsource-variable/inter
-Version: 5.3.1
+Version: 5.3.2
 SPDX: OFL-1.1
 License file: LICENSE
 
@@ -104,7 +104,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ========================================================================
 Package: @lucide/svelte
-Version: 1.89.0
+Version: 1.93.0
 SPDX: ISC
 License file: LICENSE
 
@@ -210,7 +210,7 @@ SOFTWARE.
 
 ========================================================================
 Package: @sveltejs/kit
-Version: 3.5.2
+Version: 3.5.3
 SPDX: MIT
 License file: LICENSE
 
@@ -587,7 +587,7 @@ SOFTWARE.
 
 ========================================================================
 Package: svelte
-Version: 5.60.2
+Version: 5.61.1
 SPDX: MIT
 License file: LICENSE.md
 
@@ -676,7 +676,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ========================================================================
 Package: tw-animate-css
-Version: 1.4.0
+Version: 1.5.0
 SPDX: MIT
 License file: LICENSE
 
