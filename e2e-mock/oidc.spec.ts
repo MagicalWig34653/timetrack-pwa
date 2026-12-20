@@ -98,6 +98,9 @@ test('phone width: no horizontal scroll on the OIDC pages; optional screenshots 
 		if (dir) await view.screenshot({ path: `${dir}/oidc-phone-${colorScheme}-invite.png`, fullPage: true });
 		await view.getByRole('button', { name: /Stattdessen mit/ }).click();
 		await view.getByRole('link', { name: /Demo-Nutzer 2/ }).click(); // identity taken -> login error
+		// Let that redirect finish, otherwise the next goto is aborted by it.
+		await expect(view).toHaveURL(/\/login/);
+		await expect(view.getByRole('alert')).toBeVisible();
 		await view.goto('/mock-idp?flow=x&purpose=login');
 		if (dir) await view.screenshot({ path: `${dir}/oidc-phone-${colorScheme}-mock-idp.png`, fullPage: true });
 		await anon.close();
