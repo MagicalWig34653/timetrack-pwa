@@ -767,5 +767,20 @@ test('K1 UI: today line on Heute and planned times in the calendar detail', asyn
 	await page.goto(`/calendar?date=${today}`);
 	await page.locator(`[data-date="${today}"]:visible`).click();
 	await expect(page.getByTestId('panel-plan-times')).toHaveText('Geplant 07:30–16:00, 45 Min. Pause');
+	// on a phone the week list names the place and the times, separated by a space
+	const viewport = page.viewportSize()!;
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`/calendar?date=${today}`);
+	const chip = page.locator('[data-chip="plan"]:visible').filter({ hasText: '07:30' });
+	await expect(chip).toHaveText('Homeoffice 07:30–16:00');
+	if (process.env.CALENDAR_SHOTS) {
+		for (const scheme of ['light', 'dark'] as const) {
+			await page.emulateMedia({ colorScheme: scheme });
+			await chip.scrollIntoViewIfNeeded();
+			await page.screenshot({ path: `${process.env.CALENDAR_SHOTS}/calendar-phone-${scheme}.png` });
+		}
+		await page.emulateMedia({ colorScheme: null });
+	}
+	await page.setViewportSize(viewport);
 	await api(page, 'DELETE', `/api/v1/plan/days/${today}`);
 });
