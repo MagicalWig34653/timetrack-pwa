@@ -269,7 +269,9 @@ test('sick absence with document fields; effect on day view and on the time acco
 	await form.getByLabel('Art', { exact: true }).selectOption('sick');
 	await form.getByLabel('Von', { exact: true }).fill(SICK_FROM);
 	await form.getByLabel('Bis', { exact: true }).fill(SICK_TO);
-	await form.getByLabel('Status', { exact: true }).selectOption('approved');
+	// sick leave has no approval flow and no status selector: it is only recorded (contract 0.36.0)
+	await expect(form.getByLabel('Status', { exact: true })).toHaveCount(0);
+	await expect(form).toContainText('Erfasst');
 	await form.getByLabel('Notiz (optional)').fill(SECRET_SICK_NOTE);
 	await form.getByLabel('Stand der Unterlagen').selectOption('submitted');
 	await form.getByLabel('Eingereicht am').fill('2026-07-08');
@@ -421,9 +423,15 @@ test('plan entries: set, change, remove (calendar UI) and a place reference', as
 
 test('calendar shows holiday and absence chips for the Easter vacation', async () => {
 	const { page } = alice;
+	const viewport = page.viewportSize()!;
+	// tall enough for two pills per cell; on a low window the holiday moves behind "+1" next to the absence
+	await page.setViewportSize({ width: 1280, height: 1100 });
 	await page.goto(`/calendar?date=${EASTER_FROM}`);
 	await expect(page.getByTestId('month-grid').locator(`[data-date="${GOOD_FRIDAY}"]`).locator('[data-chip="holiday"]')).toContainText('Karfreitag');
-	await expect(page.getByTestId('month-grid').locator('[data-date="2026-03-31"]').locator('[data-chip="absence"]')).toContainText('Urlaub');
+	// one continuous bar: it is labelled on its first day only
+	await expect(page.getByTestId('month-grid').locator(`[data-date="${EASTER_FROM}"]`).locator('[data-chip="absence"]')).toContainText('Urlaub');
+	await expect(page.getByTestId('month-grid').locator('[data-date="2026-03-31"]').locator('[data-chip="absence"]')).toHaveAttribute('data-continues-left', 'true');
+	await page.setViewportSize(viewport);
 });
 
 test('sharing: nothing is shared by default, scopes are enabled separately', async () => {
@@ -722,19 +730,24 @@ test('K1 UI: overview numbers match the API, the planner saves a week, marked da
 	await expect(page.getByTestId('week-account')).toContainText(`${week.summary.accountBalanceAfterSeconds > 0 ? '+' : ''}${clock(week.summary.accountBalanceAfterSeconds)}`);
 	await expect(page.getByTestId('week-day-2026-11-18')).toHaveAttribute('data-mark', 'vacation');
 	await expect(page.getByTestId('week-day-2026-11-16').getByTestId('bar-planned')).toBeVisible();
-	await expect(page.getByTestId('week-day-2026-11-16')).toHaveAttribute('aria-label', /geplant 6:00 Stunden/);
+	await expect(page.getByTestId('week-day-2026-11-16')).toHaveAttribute('aria-label', /gegenüber Plan minus 6:00/); // the week lies in the past: the plan is compared with what was recorded
 	await expect(page.getByTestId('week-plan-card')).toContainText('Geplant 24:00');
 
 	await page.getByTestId('tab-plan').click();
 	await expect(page.getByTestId('week-planner')).toBeVisible();
+	await page.getByTestId('view-list').click(); // the planner opens as a grid; the form per day is the list view
 	await expect(page.locator('#plan-mode-2026-11-18')).toBeEnabled(); // ADR-0035
 	await expect(page.getByTestId('plan-blocked-2026-11-18')).toContainText('Urlaub eingetragen.');
 	await page.getByTestId('plan-clear').click();
 	await page.locator('#plan-mode-2026-11-16').selectOption('customer');
-	await page.locator('#plan-start-2026-11-16').fill('09:00');
-	await page.locator('#plan-end-2026-11-16').fill('15:30');
-	await page.locator('#plan-break-2026-11-16').fill('30');
-	await expect(page.getByTestId('plan-hours-2026-11-16')).toHaveText('6:00');
+	// two blocks, the gap between them is the break
+	await page.getByTestId('plan-start-2026-11-16-0').fill('09:00');
+	await page.getByTestId('plan-end-2026-11-16-0').fill('12:00');
+	await page.getByTestId('plan-addblock-2026-11-16').click();
+	await page.getByTestId('plan-start-2026-11-16-1').fill('12:30');
+	await page.getByTestId('plan-end-2026-11-16-1').fill('15:30');
+	// a past day counts what was recorded, not the plan (docs/entscheidungen.md, 09.12.2026); the plan itself is checked via the API below
+	await expect(page.getByTestId('plan-hours-2026-11-16')).toHaveText(/erfasst\s*0:00/);
 	await page.getByTestId('plan-save').click();
 	await expect(page.getByTestId('toast')).toHaveText('Woche gespeichert.');
 	const stored = (await api(page, 'GET', `/api/v1/plan/weeks/${K1_WEEK}`)).body;

@@ -187,8 +187,10 @@ test('manual segments reproduce the ADR example: raw 6:55, evaluated 7:15, gap u
 	]);
 
 	// Dashboard-independent week view shows the day with its evaluated value.
+	// old /time?week= links land on the week page
 	await page.goto(`/time?week=2026-09-14`);
-	await expect(page.getByTestId('week-list')).toContainText('7:15');
+	await expect(page).toHaveURL(/\/week\?week=2026-W38/);
+	await expect(page.getByTestId('week-days')).toContainText('7:15');
 });
 
 test('correction needs a reason, keeps the raw time, and a second context gets a 412 conflict', async ({ browser }) => {

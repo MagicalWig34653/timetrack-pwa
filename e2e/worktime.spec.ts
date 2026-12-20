@@ -174,9 +174,9 @@ test('REST: segments are minute-normalised with the pause gap, absences are merg
 	const absences = await absencesOf(page);
 	expect(absences.map((a) => [a.kind, a.startDate, a.endDate, a.status])).toEqual([
 		['vacation', '2026-08-03', '2026-08-04', 'taken'],
-		['sick', '2026-08-05', '2026-08-06', 'taken'],
+		['sick', '2026-08-05', '2026-08-06', 'recorded'],
 		['vacation', '2026-08-14', '2026-08-17', 'taken'], // Friday + Monday across the weekend
-		['excused', '2026-08-20', '2026-08-20', 'taken'],
+		['excused', '2026-08-20', '2026-08-20', 'recorded'],
 		['vacation', '2026-12-21', '2026-12-31', 'approved'] // across a weekend and the built-in holiday 25.12.
 	]);
 	expect(absences[1].note).toContain('Krank');

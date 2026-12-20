@@ -202,7 +202,7 @@ test('c) authorize: protocol errors are returned to the redirect_uri, bad client
 	expect(unknownClient.status).toBe(400);
 });
 
-test('c) consent page (German): client name, redirect host, scopes; uncheck a write scope; approve; token exchange with PKCE', async () => {
+test('c) consent page (German): client name, redirect host, scopes; add write scopes except time; approve; token exchange with PKCE', async () => {
 	const { page } = alice;
 	clientId = await newClient('E2E Connector');
 	const { verifier, challenge } = newPkce();
@@ -214,17 +214,22 @@ test('c) consent page (German): client name, redirect host, scopes; uncheck a wr
 	await expect(page.getByText('E2E Connector möchte auf dein Timetrack-Konto zugreifen.')).toBeVisible();
 	await expect(page.getByTestId('redirect-host')).toContainText('127.0.0.1');
 	await expect(page.getByTestId('signed-in-as')).toContainText('Alice MCP');
-	// no scope parameter -> everything is requested and preselected
-	for (const label of ['Zeiten lesen', 'Zeiten schreiben', 'Planung lesen', 'Planung schreiben', 'Berichtsheft lesen', 'Berichtsheft schreiben', 'Dokumente lesen']) {
+	// no scope parameter -> nothing was requested: only the read scopes are preselected (contract 0.44.0)
+	for (const label of ['Zeiten lesen', 'Planung lesen', 'Berichtsheft lesen', 'Dokumente lesen']) {
 		await expect(page.getByRole('checkbox', { name: new RegExp(label) })).toBeChecked();
 	}
+	for (const label of ['Zeiten schreiben', 'Planung schreiben', 'Berichtsheft schreiben']) {
+		await expect(page.getByRole('checkbox', { name: new RegExp(label) })).not.toBeChecked();
+	}
+	await expect(page.getByTestId('write-warning')).toHaveCount(0);
+	// the person adds write access for planning and reports, not for times
+	await page.getByRole('checkbox', { name: /Planung schreiben/ }).check();
+	await page.getByRole('checkbox', { name: /Berichtsheft schreiben/ }).check();
 	await expect(page.getByTestId('write-warning')).toContainText('Du erlaubst auch das Ändern von Daten');
 	await expect(page.getByText('Du kannst den Zugriff jederzeit unter Einstellungen / Verbindungen widerrufen.')).toBeVisible();
 	// nothing happened without a click: the request is still open
 	expect(listener['received'].has(state)).toBe(false);
 
-	await page.getByRole('checkbox', { name: /Zeiten schreiben/ }).uncheck();
-	await expect(page.getByRole('checkbox', { name: /Zeiten schreiben/ })).not.toBeChecked();
 	await page.getByRole('button', { name: 'Zugriff erlauben' }).click();
 	const cb = await listener.wait(state);
 	expect(cb.error).toBeUndefined();
@@ -315,7 +320,7 @@ test('c) refresh rotation, narrowing only, and reuse detection revokes the whole
 	expect(narrow.json.access_token).not.toBe(first.json.access_token);
 
 	const narrowed = new McpClient(BASE, narrow.json.access_token);
-	expect(await narrowed.toolNames()).toEqual(['get_current_timer', 'get_day', 'get_time_account', 'list_days', 'list_segments']);
+	expect(await narrowed.toolNames()).toEqual(['get_current_timer', 'get_day', 'get_time_account', 'list_cancelled_segments', 'list_days', 'list_segments', 'list_time_adjustments']);
 
 	const next = await refreshReq(cid, narrow.json.refresh_token);
 	expect(next.status).toBe(200);
@@ -358,7 +363,7 @@ test('d) tools/list shows only the tools of the granted scopes (no time:write)',
 	const names = await new McpClient(BASE, access).toolNames();
 	expect(names).toEqual(
 		[
-			'get_day', 'list_days', 'get_time_account', 'list_segments', 'get_current_timer',
+			'get_day', 'list_days', 'get_time_account', 'list_segments', 'get_current_timer', 'list_time_adjustments', 'list_cancelled_segments',
 			'list_absences', 'get_vacation_balance', 'list_holidays', 'list_plan_days', 'view_shared',
 			'create_absence', 'set_plan_day',
 			'get_report_week', 'get_report_week_text', 'list_learning_fields', 'create_report_entry', 'update_report_entry',
@@ -486,7 +491,8 @@ test('e) personal token: created in the UI (shown once), usable on /mcp, never o
 
 	const mcp = new McpClient(BASE, personalAll);
 	expect((await mcp.toolNames()).sort()).toEqual(expect.arrayContaining(WRITE_TOOLS));
-	expect((await mcp.toolNames()).length).toBe(22);
+	// all 25 tools of the backend; a new tool must be noticed here
+	expect((await mcp.toolNames()).length).toBe(25);
 	// used now
 	await alice.page.reload();
 	await expect(alice.page.getByTestId('token-list')).toContainText('zuletzt genutzt am');
