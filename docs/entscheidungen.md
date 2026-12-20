@@ -50,3 +50,8 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** Uploads nur mit `if: failure()` und `retention-days: 3`; der Build wird nicht hochgeladen.
 - **Grund:** Der Actions-Speicher war voll, `pwa-build` hat niemand heruntergeladen (das Backend-Image baut die PWA selbst).
+
+## 20.12.2026: Die Prüfung gegen das echte Backend darf nicht still rot sein
+
+- **Entscheidung:** Kein `continue-on-error` in `.github/workflows/ci.yml` (Test `src/lib/pwa/ci-workflow.test.ts`). Der Job „Playwright (real backend)“ läuft weiter nur wöchentlich und auf Anforderung und ist keine Pflichtprüfung; scheitert er, ist der Lauf rot.
+- **Grund:** Er war seit mindestens 23.11. rot, der Lauf zeigte trotzdem „success“; die Specs liefen dem Vertrag 0.36 bis 0.44 hinterher.

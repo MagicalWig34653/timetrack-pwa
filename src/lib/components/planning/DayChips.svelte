@@ -16,7 +16,7 @@
 <span class="flex min-w-0 flex-col gap-0.5 {text}" aria-hidden={decorative ? 'true' : undefined}>
 	{#if !hidden.has('holiday')}
 		{#each info.holidays as holiday (holidayKey(holiday))}
-			<span class="{chip} {HOLIDAY_CLASS} {holiday.companyTreatment === 'half' ? 'border border-dashed border-current' : ''}" data-chip="holiday" data-treatment={holiday.companyTreatment ?? undefined} title={holidayHint(holiday.name, holiday.companyTreatment)}>{holiday.name}{#if holiday.companyTreatment === 'half'}<span aria-hidden="true"> ½</span><span class="sr-only">, {holidayHint(holiday.name, 'half')}</span>{/if}</span>
+			<span class="{chip} {HOLIDAY_CLASS} {holiday.companyTreatment === 'half' ? 'border border-dashed border-current' : ''}" data-chip="holiday" data-treatment={holiday.companyTreatment ?? undefined} title={holidayHint(holiday.name, holiday.companyTreatment)}>{holiday.name}{#if holiday.companyTreatment === 'half'}{' '}<span aria-hidden="true">½</span><span class="sr-only">, {holidayHint(holiday.name, 'half')}</span>{/if}</span>
 		{/each}
 	{/if}
 	{#if !hidden.has('school_holiday')}
@@ -38,7 +38,7 @@
 	{/each}
 	{#if info.plan && !hidden.has('plan')}
 		<span class="{chip} {PLAN_CLASSES[info.plan.mode]}" data-chip="plan">
-			{planModeLabel(info.plan.mode)}{#if !compact && info.plan.plannedStart && info.plan.plannedEnd}<span class="tabular-nums"> {info.plan.plannedStart}–{info.plan.plannedEnd}</span>{#if listsBlocks(info.plan.blocks)}<span> · {t('calendar.plan_blocks', { count: info.plan.blocks?.length ?? 0 })}</span>{/if}{/if}
+			{planModeLabel(info.plan.mode)}{#if !compact && info.plan.plannedStart && info.plan.plannedEnd}{' '}<span class="tabular-nums">{info.plan.plannedStart}–{info.plan.plannedEnd}</span>{#if listsBlocks(info.plan.blocks)}{' '}<span>· {t('calendar.plan_blocks', { count: info.plan.blocks?.length ?? 0 })}</span>{/if}{/if}
 		</span>
 	{/if}
 	{#if worked > 0 && !hidden.has('worked')}
