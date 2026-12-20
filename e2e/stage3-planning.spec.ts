@@ -773,11 +773,22 @@ test('K1 UI: today line on Heute and planned times in the calendar detail', asyn
 	await page.goto(`/calendar?date=${today}`);
 	const chip = page.locator('[data-chip="plan"]:visible').filter({ hasText: '07:30' });
 	await expect(chip).toHaveText('Homeoffice 07:30–16:00');
+	// and so does the day detail one tap further
+	const row = page.locator('li', { has: chip });
+	await chip.click();
+	const detail = page.getByTestId('panel-plan');
+	await expect(detail).toHaveText('Homeoffice · Geplant 07:30–16:00, 45 Min. Pause');
 	if (process.env.CALENDAR_SHOTS) {
+		// cut-outs with the changed text outlined; docs for the review, no assertion
 		for (const scheme of ['light', 'dark'] as const) {
 			await page.emulateMedia({ colorScheme: scheme });
-			await chip.scrollIntoViewIfNeeded();
-			await page.screenshot({ path: `${process.env.CALENDAR_SHOTS}/calendar-phone-${scheme}.png` });
+			await page.goto(`/calendar?date=${today}`);
+			await chip.evaluate((el) => (el.style.cssText = 'outline:3px solid #e11d48;outline-offset:2px'));
+			await row.screenshot({ path: `${process.env.CALENDAR_SHOTS}/list-${scheme}.png` });
+			await chip.click();
+			await detail.evaluate((el) => (el.style.cssText = 'outline:3px solid #e11d48;outline-offset:2px'));
+			await detail.locator('..').screenshot({ path: `${process.env.CALENDAR_SHOTS}/detail-${scheme}.png` });
+			await page.screenshot({ path: `${process.env.CALENDAR_SHOTS}/detail-screen-${scheme}.png` });
 		}
 		await page.emulateMedia({ colorScheme: null });
 	}

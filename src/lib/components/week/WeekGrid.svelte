@@ -661,11 +661,11 @@
 				{@const draft = drafts[i]}
 				<div class="wg-allday" data-testid="allday-{day.date}">
 					{#if day.blockedBy}
-						<span class="wg-chip {markClass(day.blockedBy)}" title={holidayNames[day.date] ? holidayHint(holidayNames[day.date], holidayTreatments[day.date]) : ''} data-testid="blocked-chip-{day.date}">{day.blockedBy === 'holiday' && holidayNames[day.date] ? holidayNames[day.date] : t(`weekview.mark.${day.blockedBy}`)}{#if day.blockedBy === 'vacation' && vacation[day.date]} ({absenceStatusLabel(vacation[day.date])}){/if}</span>
+						<span class="wg-chip {markClass(day.blockedBy)}" title={holidayNames[day.date] ? holidayHint(holidayNames[day.date], holidayTreatments[day.date]) : ''} data-testid="blocked-chip-{day.date}">{day.blockedBy === 'holiday' && holidayNames[day.date] ? holidayNames[day.date] : t(`weekview.mark.${day.blockedBy}`)}{#if day.blockedBy === 'vacation' && vacation[day.date]}{' '}({absenceStatusLabel(vacation[day.date])}){/if}</span>
 					{:else if vacation[day.date]}
 						<span class="wg-chip {markClass('vacation')} wg-chip-open" data-testid="vacation-chip-{day.date}" data-status={vacation[day.date]}>{t('weekview.mark.vacation')} ({absenceStatusLabel(vacation[day.date])})</span>
 					{:else if holidayNames[day.date]}
-						<span class="wg-chip {markClass('holiday')} {holidayTreatments[day.date] === 'half' ? 'wg-chip-half' : ''}" title={holidayHint(holidayNames[day.date], holidayTreatments[day.date])} data-treatment={holidayTreatments[day.date]} data-testid="holiday-chip-{day.date}">{holidayNames[day.date]}{#if holidayTreatments[day.date] === 'half'}<span aria-hidden="true"> ½</span><span class="sr-only">, {holidayHint(holidayNames[day.date], 'half')}</span>{/if}</span>
+						<span class="wg-chip {markClass('holiday')} {holidayTreatments[day.date] === 'half' ? 'wg-chip-half' : ''}" title={holidayHint(holidayNames[day.date], holidayTreatments[day.date])} data-treatment={holidayTreatments[day.date]} data-testid="holiday-chip-{day.date}">{holidayNames[day.date]}{#if holidayTreatments[day.date] === 'half'}{' '}<span aria-hidden="true">½</span><span class="sr-only">, {holidayHint(holidayNames[day.date], 'half')}</span>{/if}</span>
 					{:else if draft.mode !== '' && (draft.blocks.length === 0 || multi)}
 						<!-- day-level mode: always shown with block lists, with the note "ohne Zeiten" for a rough plan -->
 						<button type="button" class="wg-chip wg-chip-plan" data-nodrag data-plan-mode={draft.mode} onclick={() => oneditday(day.date)} aria-label={t('wg.day_mode_edit', { mode: planModeLabel(draft.mode as PlanMode) })} data-testid="chip-{day.date}">

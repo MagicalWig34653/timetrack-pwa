@@ -187,7 +187,7 @@
 						<div class="min-w-0">
 							<p class="font-medium break-words">{catalog.name}</p>
 							<p class="text-xs text-muted-foreground">
-								{t('groups.catalog_items', { count: catalog.itemCount })}{#if catalog.items.length > 0} · {catalog.items.slice(0, 4).map((i) => (i.priceCents !== null && i.priceCents !== undefined ? `${i.name} ${formatCents(i.priceCents)}` : i.name)).join(', ')}{catalog.items.length > 4 ? ' …' : ''}{/if}
+								{t('groups.catalog_items', { count: catalog.itemCount })}{#if catalog.items.length > 0}{' '}· {catalog.items.slice(0, 4).map((i) => (i.priceCents !== null && i.priceCents !== undefined ? `${i.name} ${formatCents(i.priceCents)}` : i.name)).join(', ')}{catalog.items.length > 4 ? ' …' : ''}{/if}
 							</p>
 						</div>
 						<div class="flex gap-1">

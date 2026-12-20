@@ -44,7 +44,7 @@
 		<p class="text-sm" data-testid="order-total">
 			<span class="font-semibold">{t('groups.total_label')}</span>
 			<span class="tabular-nums" data-testid="order-total-value">{formatCents(order.totalCents)}</span>
-			<span class="text-muted-foreground">· {t('groups.total_pieces', { count: quantity })}{#if order.unpricedQuantity > 0} · {t('groups.total_unpriced', { count: order.unpricedQuantity })}{/if}</span>
+			<span class="text-muted-foreground">· {t('groups.total_pieces', { count: quantity })}{#if order.unpricedQuantity > 0}{' '}· {t('groups.total_unpriced', { count: order.unpricedQuantity })}{/if}</span>
 		</p>
 	{/if}
 </section>
