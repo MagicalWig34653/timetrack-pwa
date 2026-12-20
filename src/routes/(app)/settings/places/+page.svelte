@@ -205,7 +205,7 @@
 							<CardDescription>
 								{t('places.default_kind_value', { kind: kindLabel(place.defaultSegmentKind ?? 'work') })}
 								{#if place.latitude != null && place.longitude != null}
-									· {place.latitude}, {place.longitude}{#if place.radiusMeters} · {place.radiusMeters} m{/if}
+									· {place.latitude}, {place.longitude}{#if place.radiusMeters}{' '}· {place.radiusMeters} m{/if}
 								{/if}
 							</CardDescription>
 						</CardHeader>

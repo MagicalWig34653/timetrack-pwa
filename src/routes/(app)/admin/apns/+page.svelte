@@ -136,7 +136,7 @@
 									<StatusChip tone={probe.status === 'ok' ? 'success' : 'warning'}>{probe.status === 'ok' ? t('apns.probe.ok') : t('apns.probe.failed')}</StatusChip>
 								</span>
 								{#if probe.status === 'failed'}
-									<span class="text-[13px]">{probe.advice}{#if probe.reason}<span class="text-muted-foreground"> ({probe.reason})</span>{/if}</span>
+									<span class="text-[13px]">{probe.advice}{#if probe.reason}{' '}<span class="text-muted-foreground">({probe.reason})</span>{/if}</span>
 								{/if}
 							</li>
 						{/each}

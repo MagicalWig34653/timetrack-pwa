@@ -8,5 +8,8 @@ test('phone calendar: the planned place and the times are separated', async ({ b
 	const chips = page.locator('[data-chip="plan"]:visible').filter({ hasText: /\d\d:\d\d/ });
 	await expect(chips.first()).toBeVisible();
 	for (const chip of await chips.all()) await expect(chip).toHaveText(/^\D+ \d\d:\d\d–\d\d:\d\d( · .+)?$/);
+	// the day detail below names both as well
+	await chips.first().click();
+	await expect(page.getByTestId('panel-plan')).toHaveText(/^\s*\S+ · Geplant \d\d:\d\d–\d\d:\d\d/);
 	await context.close();
 });

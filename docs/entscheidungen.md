@@ -55,3 +55,8 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** Kein `continue-on-error` in `.github/workflows/ci.yml` (Test `src/lib/pwa/ci-workflow.test.ts`). Der Job „Playwright (real backend)“ läuft weiter nur wöchentlich und auf Anforderung und ist keine Pflichtprüfung; scheitert er, ist der Lauf rot.
 - **Grund:** Er war seit mindestens 23.11. rot, der Lauf zeigte trotzdem „success“; die Specs liefen dem Vertrag 0.36 bis 0.44 hinterher.
+
+## 20.12.2026: Trennzeichen vor Svelte-Blöcken mit `{' '}`
+
+- **Entscheidung:** Ein Leerzeichen vor `·`, `–`, `(` oder `½` am Anfang eines `{#if}`/`{:else}`-Blocks steht als `{' '}`; `src/lib/i18n/separators.test.ts` prüft alle `.svelte`-Dateien.
+- **Grund:** Svelte entfernt das Leerzeichen dort, in der Oberfläche stand „Homeoffice· Geplant“ (18 Stellen).

@@ -64,7 +64,7 @@
 	<span class="chip flex flex-wrap items-center gap-1.5">
 		{#if !hideMark}
 			<span class="inline-flex h-5 items-center gap-1 rounded-full px-2 text-xs font-medium whitespace-nowrap {MARK_CLASSES[day.mark]}" data-testid="day-mark">
-				<MarkIcon mark={day.mark} class="size-3" />{weekMarkLabel(day.mark)}{#if halfDay && !listed}<span class="font-normal"> ½</span>{/if}
+				<MarkIcon mark={day.mark} class="size-3" />{weekMarkLabel(day.mark)}{#if halfDay && !listed}{' '}<span class="font-normal">½</span>{/if}
 			</span>
 		{/if}
 		{#if day.holidayName}<HolidayBadge name={day.holidayName} treatment={day.companyDayTreatment ?? null} testid="day-holiday" />{/if}

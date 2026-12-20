@@ -32,7 +32,7 @@
 			data-absence-id={draggable ? absence.id : undefined}
 		>
 			{#if draggable && absence.startDate === info.date}<span class="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize rounded-l bg-current/30" data-resize="start" aria-hidden="true"></span>{/if}
-			{absenceKindLabel(absence.kind)}{#if !compact && absenceStatusHint(absence)} ({absenceStatusHint(absence)}){/if}
+			{absenceKindLabel(absence.kind)}{#if !compact && absenceStatusHint(absence)}{' '}({absenceStatusHint(absence)}){/if}
 			{#if draggable && absence.endDate === info.date}<span class="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize rounded-r bg-current/30" data-resize="end" aria-hidden="true"></span>{/if}
 		</span>
 	{/each}
