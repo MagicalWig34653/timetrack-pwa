@@ -17,14 +17,15 @@ let bob: Actor; // member of MAIN
 let carol: Actor; // bootstrap admin of OPERATOR
 let token = ''; // Alice's personal MCP token
 
-type Key = 'reports' | 'planning' | 'transfer' | 'automation' | 'mcp';
+type Key = 'reports' | 'planning' | 'transfer' | 'automation' | 'mcp' | 'groups';
 /** A representative REST route per module (GET) and the navigation link that disappears with it (none for mcp). */
 const ROUTES: Record<Key, { path: string; page: string; nav?: string }> = {
 	reports: { path: '/api/v1/reports/learning-fields', page: '/reports', nav: 'Berichtsheft' },
 	planning: { path: '/api/v1/absences?from=2026-01-01&to=2026-01-31', page: '/absences', nav: 'Abwesenheiten' },
 	transfer: { path: '/api/v1/import-templates', page: '/export', nav: 'Export' },
 	automation: { path: '/api/v1/time/suggestions', page: '/suggestions', nav: 'Vorschläge' },
-	mcp: { path: '/api/v1/me/api-tokens', page: '/settings/api-tokens' }
+	mcp: { path: '/api/v1/me/api-tokens', page: '/settings/api-tokens' },
+	groups: { path: '/api/v1/groups/polls', page: '/groups', nav: 'Umfragen & Bestellungen' }
 };
 const REPORT_TOOLS = ['get_report_week', 'get_report_week_text', 'list_learning_fields', 'create_report_entry', 'update_report_entry'];
 const PLANNING_TOOLS = ['list_absences', 'get_vacation_balance', 'list_holidays', 'list_plan_days', 'view_shared', 'create_absence', 'set_plan_day'];
@@ -65,14 +66,14 @@ test('accounts: Alice (admin) and Bob register via invite, personal token with a
 test('baseline: all modules effective, every representative route answers, MCP lists report and planning tools', async () => {
 	const modules = await api(alice.page, 'GET', '/api/v1/modules');
 	expect(modules.status).toBe(200);
-	expect(modules.body.map((m: { key: string }) => m.key).sort()).toEqual(['automation', 'mcp', 'planning', 'reports', 'transfer']);
+	expect(modules.body.map((m: { key: string }) => m.key).sort()).toEqual(['automation', 'groups', 'mcp', 'planning', 'reports', 'transfer']);
 	for (const m of modules.body) expect(m).toMatchObject({ effective: true, lockedByOperator: false });
 	for (const key of Object.keys(ROUTES) as Key[]) expect((await statusOf(alice, key)).status, key).toBe(200);
 	const names = await new McpClient(BASE, token).toolNames();
 	for (const tool of [...REPORT_TOOLS, ...PLANNING_TOOLS]) expect(names).toContain(tool);
 });
 
-for (const key of ['reports', 'planning', 'transfer', 'automation', 'mcp'] as Key[]) {
+for (const key of ['reports', 'planning', 'transfer', 'automation', 'mcp', 'groups'] as Key[]) {
 	test(`account switch ${key}: UI hidden, API 404 module_disabled, MCP reacts, re-enabling restores`, async () => {
 		const { page } = alice;
 		const before = await new McpClient(BASE, token).toolNames();
@@ -174,7 +175,7 @@ test('operator lock MODULES_DISABLED: locked in status, not switchable by anybod
 
 	const modules = (await api(carol.page, 'GET', '/api/v1/modules')).body as { key: string; effective: boolean; lockedByOperator: boolean }[];
 	for (const key of ['reports', 'mcp']) expect(modules.find((m) => m.key === key)).toMatchObject({ lockedByOperator: true, effective: false });
-	for (const key of ['planning', 'transfer', 'automation']) expect(modules.find((m) => m.key === key)).toMatchObject({ lockedByOperator: false, effective: true });
+	for (const key of ['planning', 'transfer', 'automation', 'groups']) expect(modules.find((m) => m.key === key)).toMatchObject({ lockedByOperator: false, effective: true });
 
 	for (const key of ['reports', 'mcp'] as Key[]) {
 		const res = await statusOf(carol, key);

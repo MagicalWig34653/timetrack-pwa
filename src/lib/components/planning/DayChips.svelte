@@ -16,7 +16,7 @@
 <span class="flex min-w-0 flex-col gap-0.5 {text}" aria-hidden={decorative ? 'true' : undefined}>
 	{#if !hidden.has('holiday')}
 		{#each info.holidays as holiday (holidayKey(holiday))}
-			<span class="{chip} {HOLIDAY_CLASS} {holiday.companyTreatment === 'half' ? 'border border-dashed border-current' : ''}" data-chip="holiday" data-treatment={holiday.companyTreatment ?? undefined} title={holidayHint(holiday.name, holiday.companyTreatment)}>{holiday.name}{#if holiday.companyTreatment === 'half'}<span aria-hidden="true"> ½</span><span class="sr-only">, {holidayHint(holiday.name, 'half')}</span>{/if}</span>
+			<span class="{chip} {HOLIDAY_CLASS} {holiday.companyTreatment === 'half' ? 'border border-dashed border-current' : ''}" data-chip="holiday" data-treatment={holiday.companyTreatment ?? undefined} title={holidayHint(holiday.name, holiday.companyTreatment)}>{holiday.name}{#if holiday.companyTreatment === 'half'}{' '}<span aria-hidden="true">½</span><span class="sr-only">, {holidayHint(holiday.name, 'half')}</span>{/if}</span>
 		{/each}
 	{/if}
 	{#if !hidden.has('school_holiday')}
@@ -32,13 +32,13 @@
 			data-absence-id={draggable ? absence.id : undefined}
 		>
 			{#if draggable && absence.startDate === info.date}<span class="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize rounded-l bg-current/30" data-resize="start" aria-hidden="true"></span>{/if}
-			{absenceKindLabel(absence.kind)}{#if !compact && absenceStatusHint(absence)} ({absenceStatusHint(absence)}){/if}
+			{absenceKindLabel(absence.kind)}{#if !compact && absenceStatusHint(absence)}{' '}({absenceStatusHint(absence)}){/if}
 			{#if draggable && absence.endDate === info.date}<span class="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize rounded-r bg-current/30" data-resize="end" aria-hidden="true"></span>{/if}
 		</span>
 	{/each}
 	{#if info.plan && !hidden.has('plan')}
 		<span class="{chip} {PLAN_CLASSES[info.plan.mode]}" data-chip="plan">
-			{planModeLabel(info.plan.mode)}{#if !compact && info.plan.plannedStart && info.plan.plannedEnd}<span class="tabular-nums"> {info.plan.plannedStart}–{info.plan.plannedEnd}</span>{#if listsBlocks(info.plan.blocks)}<span> · {t('calendar.plan_blocks', { count: info.plan.blocks?.length ?? 0 })}</span>{/if}{/if}
+			{planModeLabel(info.plan.mode)}{#if !compact && info.plan.plannedStart && info.plan.plannedEnd}{' '}<span class="tabular-nums">{info.plan.plannedStart}–{info.plan.plannedEnd}</span>{#if listsBlocks(info.plan.blocks)}{' '}<span>· {t('calendar.plan_blocks', { count: info.plan.blocks?.length ?? 0 })}</span>{/if}{/if}
 		</span>
 	{/if}
 	{#if worked > 0 && !hidden.has('worked')}

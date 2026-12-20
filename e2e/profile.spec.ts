@@ -69,8 +69,10 @@ async function codeFor(address: string, after = 0): Promise<string> {
 	while (Date.now() < deadline) {
 		const mail = mails.slice(after).reverse().find((m) => m.to === address);
 		if (mail) {
-			const body = mail.body.slice(mail.body.indexOf('\r\n\r\n') + 4).replace(/=\r\n/g, '');
-			const code = /(?:^|[\s:])([A-Za-z0-9_-]{16})(?=\s|$)/m.exec(body)?.[1];
+			// the mail is multipart/alternative: read only its quoted-printable plain text part
+			const plain = mail.body.split(/\r\n--/).find((part) => part.includes('Content-Type: text/plain')) ?? '';
+			const body = plain.slice(plain.indexOf('\r\n\r\n') + 4).replace(/=\r\n/g, '').replace(/=20/g, ' ');
+			const code = /(?:^|\s)([A-Za-z0-9_-]{16})(?=\s|$)/.exec(body)?.[1];
 			if (code) return code;
 		}
 		await new Promise((r) => setTimeout(r, 100));

@@ -93,7 +93,7 @@
 				<dt class="text-muted-foreground">{absenceKindLabel(absence.kind)}</dt>
 				<dd class="flex flex-wrap items-center gap-2" data-testid="panel-absence">
 					<span>
-						{formatDateNumeric(absence.startDate)}–{formatDateNumeric(absence.endDate)}{#if absenceStatusHint(absence)} · {absenceStatusHint(absence)}{/if}
+						{formatDateNumeric(absence.startDate)}–{formatDateNumeric(absence.endDate)}{#if absenceStatusHint(absence)}{' '}· {absenceStatusHint(absence)}{/if}
 						{#if absence.kind === 'vacation'} · {t('absence.counted', { days: formatHalfDays(absence.countedHalfDays) })}{/if}
 					</span>
 					{#if absence.kind === 'vacation'}<Button variant="link" size="sm" href="/absences?year={absence.startDate.slice(0, 4)}" data-testid="panel-absence-link">{t('weekview.vacation.open_page')}</Button>{/if}
@@ -103,7 +103,7 @@
 			{/each}
 			<dt class="text-muted-foreground">{t('calendar.plan')}</dt>
 			<dd data-testid="panel-plan">
-				{#if info.plan}{planModeLabel(info.plan.mode)}{#if info.plan.plannedStart && info.plan.plannedEnd} · <span class="tabular-nums" data-testid="panel-plan-times">{t('calendar.plan_times', { start: info.plan.plannedStart, end: info.plan.plannedEnd })}{#if info.plan.plannedBreakMinutes}, {t('calendar.plan_break', { minutes: info.plan.plannedBreakMinutes })}{/if}</span>{/if}{#if info.plan.note} · {info.plan.note}{/if}
+				{#if info.plan}{planModeLabel(info.plan.mode)}{#if info.plan.plannedStart && info.plan.plannedEnd}{' '}· <span class="tabular-nums" data-testid="panel-plan-times">{t('calendar.plan_times', { start: info.plan.plannedStart, end: info.plan.plannedEnd })}{#if info.plan.plannedBreakMinutes}, {t('calendar.plan_break', { minutes: info.plan.plannedBreakMinutes })}{/if}</span>{/if}{#if info.plan.note}{' '}· {info.plan.note}{/if}
 					{#if listsBlocks(info.plan.blocks)}
 						<span class="mt-1 flex flex-wrap gap-1" data-testid="panel-plan-blocks">
 							{#each info.plan.blocks ?? [] as block, n (n)}

@@ -19,7 +19,8 @@ test.describe.configure({ mode: 'serial' });
 
 const ADMIN = 'admin.e2e';
 const MEMBER = 'member.e2e';
-const FALLBACK_PASSWORD = 'correct-horse-battery-staple';
+// the backend refuses well-known phrases and parts of the account name (contract 0.40.0)
+const FALLBACK_PASSWORD = 'violet-anvil-harbor-quince-meadow';
 
 let admin: Actor;
 let member: Actor;
@@ -158,6 +159,9 @@ test('recovery with the fallback password', async ({ browser }) => {
 
 test('admin creates an invitation; member registers via link', async ({ browser }) => {
 	const { page } = admin;
+	// a passkey added during recovery ends every other session of the account (contract 0.40.0)
+	expect((await apiCall(page, 'GET', '/api/v1/auth/session')).status).toBe(401);
+	await loginWithPasskey(page);
 	await page.goto('/admin/invitations');
 	await page.getByLabel('Notiz (optional)').fill('für Member');
 	await page.getByRole('button', { name: 'Einladung erstellen' }).click();

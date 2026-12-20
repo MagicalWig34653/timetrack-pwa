@@ -301,11 +301,11 @@
 											data-continues-right={pill.continuesRight ? 'true' : undefined}
 										>
 											{#if absence.startDate === date}<span class="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize rounded-l bg-current/0 hover:bg-current/30" data-resize="start" aria-hidden="true"></span>{/if}
-											{pill.label}{#if pill.half && pill.label}<span aria-hidden="true"> ½</span>{/if}
+											{pill.label}{#if pill.half && pill.label}{' '}<span aria-hidden="true">½</span>{/if}
 											{#if absence.endDate === date}<span class="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize rounded-r bg-current/0 hover:bg-current/30" data-resize="end" aria-hidden="true"></span>{/if}
 										</span>
 									{:else if pill.kind === 'holiday'}
-										<span class="pill mx-1.5 rounded-md {HOLIDAY_CLASS} {pill.half ? 'border border-dashed border-current' : ''}" data-chip="holiday" data-treatment={pill.treatment ?? undefined} title={holidayHint(pill.label, pill.treatment as never)}>{pill.label}{#if pill.half}<span aria-hidden="true"> ½</span><span class="sr-only">, {holidayHint(pill.label, 'half')}</span>{/if}</span>
+										<span class="pill mx-1.5 rounded-md {HOLIDAY_CLASS} {pill.half ? 'border border-dashed border-current' : ''}" data-chip="holiday" data-treatment={pill.treatment ?? undefined} title={holidayHint(pill.label, pill.treatment as never)}>{pill.label}{#if pill.half}{' '}<span aria-hidden="true">½</span><span class="sr-only">, {holidayHint(pill.label, 'half')}</span>{/if}</span>
 									{:else if pill.kind === 'school_holiday'}
 										<span class="pill mx-1.5 rounded-md {SCHOOL_HOLIDAY_CLASS}" data-chip="school-holiday">{pill.label}</span>
 									{:else if pill.kind === 'worked'}

@@ -220,7 +220,7 @@
 					<p class="text-sm" data-testid="continue-hint">
 						{t('timer.continue_long_hint', { time: localTimeOf(last.endedAt, timeZone), duration: formatDuration(lastGap) })}
 					</p>
-					<p class="text-sm text-muted-foreground">{continueLabel}{#if lastPlace} · {lastPlace.name}{/if}</p>
+					<p class="text-sm text-muted-foreground">{continueLabel}{#if lastPlace}{' '}· {lastPlace.name}{/if}</p>
 					<div class="flex flex-wrap gap-2">
 						<Button variant="outline" onclick={() => continueLast('reopen')} disabled={pending} data-testid="continue-reopen">
 							<RotateCcwIcon />{t('timer.continue_long')}
@@ -237,7 +237,7 @@
 					</div>
 					{#if lastPlace || lastGap >= 60}
 						<p class="text-sm text-muted-foreground" data-testid="continue-hint">
-							{#if lastPlace}{lastPlace.name}{#if lastGap >= 60} · {/if}{/if}{#if lastGap >= 60}{t('timer.continue_gap', { duration: formatDuration(lastGap) })}{/if}
+							{#if lastPlace}{lastPlace.name}{#if lastGap >= 60}{' '}· {/if}{/if}{#if lastGap >= 60}{t('timer.continue_gap', { duration: formatDuration(lastGap) })}{/if}
 						</p>
 					{/if}
 				{/if}

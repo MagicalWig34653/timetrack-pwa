@@ -58,7 +58,7 @@
 								<div class="min-w-0">
 									<p class="font-medium break-words">{poll.title}</p>
 									<p class="text-xs text-muted-foreground">
-										{poll.kind === 'date' ? t('groups.kind_date') : t('groups.kind_text')} · {t('groups.vote_count', { count: poll.voteCount })}{#if poll.deadline} · {t('groups.deadline_until', { time: formatDateTime(poll.deadline) })}{/if}
+										{poll.kind === 'date' ? t('groups.kind_date') : t('groups.kind_text')} · {t('groups.vote_count', { count: poll.voteCount })}{#if poll.deadline}{' '}· {t('groups.deadline_until', { time: formatDateTime(poll.deadline) })}{/if}
 									</p>
 								</div>
 								<StatusChip tone={poll.closed ? 'neutral' : 'success'}>{poll.closed ? t('groups.status_closed') : t('groups.status_open')}</StatusChip>
@@ -83,7 +83,7 @@
 								<div class="min-w-0">
 									<p class="font-medium break-words">{order.title}</p>
 									<p class="text-xs text-muted-foreground">
-										{t('groups.entry_count', { count: order.entryCount })}{#if order.deadline} · {t('groups.deadline_until', { time: formatDateTime(order.deadline) })}{/if}
+										{t('groups.entry_count', { count: order.entryCount })}{#if order.deadline}{' '}· {t('groups.deadline_until', { time: formatDateTime(order.deadline) })}{/if}
 									</p>
 								</div>
 								<StatusChip tone={order.closed ? 'neutral' : 'success'}>{order.closed ? t('groups.status_closed') : t('groups.status_open')}</StatusChip>

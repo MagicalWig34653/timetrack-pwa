@@ -173,7 +173,7 @@
 
 		{#if finalOption}
 			<Alert variant="success" data-testid="final-result">
-				<span class="font-medium">{t('groups.final_banner')}</span>: <strong>{optionTitle(finalOption)}</strong>{#if optionTime(finalOption)} · {optionTime(finalOption)}{/if}
+				<span class="font-medium">{t('groups.final_banner')}</span>: <strong>{optionTitle(finalOption)}</strong>{#if optionTime(finalOption)}{' '}· {optionTime(finalOption)}{/if}
 			</Alert>
 		{/if}
 
