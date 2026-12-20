@@ -130,6 +130,8 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+          # some specs edit the throwaway database directly (the swift image has no sqlite3 command)
+          apt-get install -y sqlite3
       - name: Real-backend E2E (builds the backend first; E2E_BACKEND_DIR defaults to ../timetrack-backend)
         working-directory: timetrack-pwa
         run: npm run test:e2e
