@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -108,6 +108,16 @@ describe('VacationBalanceCard', () => {
 		expect(screen.getByTestId('vacation-edit-settings')).toHaveAttribute('href', '#vacation-settings');
 	});
 
+	it('labels the smaller preview figure and folds the formula behind a button', async () => {
+		render(VacationBalanceCard, { balance: balance(), settings: { configured: true, region: 'DE-ST', annualEntitlementHalfDays: 60 } });
+		expect(screen.getByText('Vorschau nach geplantem Urlaub')).toBeInTheDocument();
+		const toggle = screen.getByRole('button', { name: 'So wird gerechnet' });
+		expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.getByTestId('balance-formula')).toHaveClass('max-sm:hidden');
+		await fireEvent.click(toggle);
+		expect(toggle).toHaveAttribute('aria-expanded', 'true');
+		expect(screen.getByTestId('balance-formula')).not.toHaveClass('max-sm:hidden');
+	});
 	it('notes an expiring carry-over without deducting it', () => {
 		render(VacationBalanceCard, { balance: balance(), settings: { region: 'DE-ST', annualEntitlementHalfDays: 60, carryOverExpiry: '03-31' } });
 		expect(screen.getByTestId('expiry-note')).toHaveTextContent('2,5 Tage');

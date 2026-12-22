@@ -121,6 +121,11 @@ test('shared: incoming share shows only the granted scopes, read-only', async ({
 	await page.getByTestId('incoming-list').getByRole('button', { name: /Lena Beispiel/ }).click();
 	const view = page.getByTestId('shared-view');
 	await expect(view.getByTestId('shared-plan')).toBeVisible();
+	// The default range is the next four weeks; near New Year the seeded vacation lies earlier in the year.
+	const year = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date()).slice(0, 4);
+	await view.locator('#shared-from').fill(`${year}-01-01`);
+	await view.locator('#shared-to').fill(`${year}-12-31`);
+	await view.locator('form button[type="submit"]').click();
 	await expect(view.getByTestId('shared-vacation')).toBeVisible();
 	await expect(view.getByTestId('shared-actual')).toHaveCount(0);
 	await expect(view.getByRole('button', { name: /Löschen|Bearbeiten|Speichern/ })).toHaveCount(0);

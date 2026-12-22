@@ -40,6 +40,9 @@
 			: ''
 	);
 
+	/** Phones fold the formula away; wider screens always show it. */
+	let formulaOpen = $state(false);
+
 	/** One click from the summary to the saved values: scroll to the settings form and focus the entitlement field. */
 	function openSettings(event: Event) {
 		event.preventDefault();
@@ -62,13 +65,15 @@
 	</Card>
 {/if}
 {#if !notConfigured || balance.entitlementHalfDays > 0 || balance.bookedHalfDays > 0 || balance.plannedHalfDays > 0 || balance.adjustmentHalfDays !== 0}
-	<Card data-testid="vacation-balance">
+	<Card data-testid="vacation-balance" class="relative">
 		<CardHeader>
-			<CardTitle class="flex flex-wrap items-center justify-between gap-2">
-				<span>{t('vacation.summary_title', { year: balance.year })}</span>
-				<Button href="#vacation-settings" onclick={openSettings} variant="outline" size="sm" data-testid="vacation-edit-settings">{t('vacation.edit_settings')}</Button>
-			</CardTitle>
-			<CardDescription>{notConfigured ? t('vacation.balance_suggested') : snapshot ? t('vacation.balance_with_snapshot') : t('vacation.balance_formula')}</CardDescription>
+			<CardTitle class="sm:pr-44">{t('vacation.summary_title', { year: balance.year })}</CardTitle>
+			{#if notConfigured}
+				<CardDescription>{t('vacation.balance_suggested')}</CardDescription>
+			{:else}
+				<button type="button" class="self-start text-sm underline underline-offset-4 sm:hidden" aria-expanded={formulaOpen} onclick={() => (formulaOpen = !formulaOpen)} data-testid="formula-toggle">{t('vacation.formula_toggle')}</button>
+				<CardDescription class={formulaOpen ? '' : 'max-sm:hidden'} data-testid="balance-formula">{snapshot ? t('vacation.balance_with_snapshot') : t('vacation.balance_formula')}</CardDescription>
+			{/if}
 		</CardHeader>
 		<CardContent class="flex flex-col gap-5">
 			<div class="grid gap-4 sm:grid-cols-2">
@@ -79,7 +84,7 @@
 				</div>
 				<div>
 					<p class="text-sm text-muted-foreground">{t('vacation.available_after_planned')}</p>
-					<p class="text-4xl font-semibold tabular-nums {balance.availableAfterPlannedHalfDays < 0 ? 'text-destructive' : ''}" data-testid="balance-after-planned">{formatHalfDays(balance.availableAfterPlannedHalfDays)}</p>
+					<p class="text-2xl font-semibold tabular-nums {balance.availableAfterPlannedHalfDays < 0 ? 'text-destructive' : ''}" data-testid="balance-after-planned">{formatHalfDays(balance.availableAfterPlannedHalfDays)}</p>
 					<p class="mt-1 text-xs text-muted-foreground">{t('vacation.after_planned_text', { planned: formatHalfDays(balance.plannedHalfDays) })}</p>
 				</div>
 			</div>
@@ -94,6 +99,8 @@
 				{/each}
 			</dl>
 			{#if expiryNote}<p class="text-sm text-muted-foreground" data-testid="expiry-note">{expiryNote}</p>{/if}
+			<!-- once in the page: at the end of the card on phones, in the card's top corner on wider screens -->
+			<Button href="#vacation-settings" onclick={openSettings} variant="outline" size="sm" class="self-start sm:absolute sm:top-5 sm:right-6" data-testid="vacation-edit-settings">{t('vacation.edit_settings')}</Button>
 		</CardContent>
 	</Card>
 {/if}

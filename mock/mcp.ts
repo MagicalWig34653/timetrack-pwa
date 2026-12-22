@@ -195,13 +195,14 @@ export function createMcpMock(options: McpMockOptions) {
 			if (!name || name.length > 80) return error(400, 'bad_request');
 			if (!Number.isInteger(days) || days < 1 || days > 365) return error(400, 'bad_request');
 			if (!Array.isArray(asked) || asked.length === 0 || !asked.every(isScope)) return error(400, 'bad_request');
+			const createdMs = now();
 			const created: Token = {
 				id: uuid(),
 				accountId,
 				name,
 				scopes: MCP_SCOPES.filter((s) => asked.includes(s)) as Scope[],
-				createdAt: new Date(now()).toISOString(),
-				expiresAt: new Date(now() + days * 86_400_000).toISOString(),
+				createdAt: new Date(createdMs).toISOString(),
+				expiresAt: new Date(createdMs + days * 86_400_000).toISOString(),
 				lastUsedAt: null
 			};
 			tokens.push(created);

@@ -84,6 +84,18 @@
 	let error = $state('');
 	let clipboard = $state<PlanDay[]>([]);
 	let panelEl = $state<HTMLElement | null>(null);
+	// Desktop: the day column takes room only once a day is picked. It opens after the double-click window: narrowing the
+	// grid between the two clicks would move another tile under the pointer.
+	let panelOpen = $state(false);
+	$effect(() => {
+		if (!selection.anchor) {
+			panelOpen = false;
+			return;
+		}
+		if (panelOpen) return;
+		const timer = setTimeout(() => (panelOpen = true), 300);
+		return () => clearTimeout(timer);
+	});
 	const stack = new UndoStack();
 	let undoLabel = $state<string | null>(null);
 	let redoLabel = $state<string | null>(null);
@@ -558,9 +570,9 @@
 
 <!--
 	Layout (U1): on landscape desktops (fit variant: 1280 x 640 and larger) the page fills the viewport height: compact
-	header, toolbar and summary on top, the month grid takes the remaining height with equal rows, the day details sit in a
-	fixed 20 rem column on the right (reserved even without selection, so selecting a day never shifts the grid). Below
-	that the details follow the grid and the page scrolls (phones, tablets).
+	header, toolbar and summary on top, the month grid takes the remaining height with equal rows. The grid has the full
+	width until a day is picked; then the day details open in a column on the right. Below that size the details follow the
+	grid and the page scrolls (phones, tablets).
 -->
 <div class="fit:flex fit:h-[calc(100dvh-60px-4.5rem)] fit:flex-col fit:gap-3" data-testid="calendar-page">
 	<PageHeader compact title={t('calendar.title')} description={t('calendar.description')} />
@@ -572,7 +584,7 @@
 	{:else if load.status === 'error'}
 		<Alert variant="destructive">{load.message}</Alert>
 	{:else}
-		<div class="fit:grid fit:min-h-0 fit:flex-1 fit:grid-cols-[minmax(0,1fr)_19rem] fit:gap-5" data-testid="calendar-layout">
+		<div class="fit:grid fit:min-h-0 fit:flex-1 fit:gap-5 {panelOpen ? 'fit:grid-cols-[minmax(0,1fr)_19rem]' : 'fit:grid-cols-[minmax(0,1fr)]'}" data-testid="calendar-layout">
 			<div class="flex min-w-0 flex-col gap-3 fit:min-h-0">
 				<div class="flex flex-wrap items-center gap-2">
 					<nav class="flex items-center gap-1.5" aria-label={t('calendar.nav_month')}>
@@ -677,9 +689,9 @@
 				</div>
 			</div>
 
-			<aside bind:this={panelEl} class="relative mt-1 fit:mt-0 fit:min-h-0 fit:overflow-y-auto fit:pr-1" aria-label={t('cal.inspector')} data-testid="inspector">
-				{#if focusDate}
-					{@const focusBalance = balanceOf(weekOf(focusDate))}
+			{#if focusDate}
+				{@const focusBalance = balanceOf(weekOf(focusDate))}
+				<aside bind:this={panelEl} class="relative mt-1 fit:mt-0 fit:min-h-0 fit:overflow-y-auto fit:pr-1 {panelOpen ? '' : 'fit:hidden'}" aria-label={t('cal.inspector')} data-testid="inspector">
 					<div class="mb-2 flex items-center justify-between gap-2">
 						<p class="flex items-baseline gap-2 text-xs text-muted-foreground" data-testid="inspector-week-balance">
 							<span>{t('cal.week_balance_inspector', { n: isoWeekNumber(focusDate) })}</span>
@@ -688,10 +700,8 @@
 						<Button variant="outline" size="sm" href={weekHref(focusDate)} data-testid="open-week"><CalendarDays />{t('cal.open_week')}</Button>
 					</div>
 					<DayDetail date={focusDate} {places} refresh={reloadToken} onchanged={() => reloadToken++} onclose={() => (selection = emptySelection)} />
-				{:else}
-					<p class="text-sm text-muted-foreground">{t('calendar.pick_day')}</p>
-				{/if}
-			</aside>
+				</aside>
+			{/if}
 		</div>
 	{/if}
 </div>
