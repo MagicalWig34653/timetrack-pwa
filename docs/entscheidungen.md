@@ -2,6 +2,11 @@
 
 Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `docs/decisions/` (kanonisch); hier nur, was die PWA allein betrifft.
 
+## 22.12.2026: Kalender und Urlaub leichter lesbar (Karte 63C682F2)
+
+- **Entscheidung:** Am Rechner bekommt die Tagesspalte erst Platz, wenn ein Tag gewählt ist (ersetzt „Spalte immer reserviert“ aus U1). Sie öffnet 300 ms nach dem Klick, damit ein Doppelklick denselben Tag trifft. Der zweite Hinweis unter dem Raster entfällt, die Einleitung ist überall „Wähle einen Tag, um etwas einzutragen.“. Auf der Urlaubsseite entfallen die Links „Abwesenheiten“ und „Kalender“ (beides steht im Menü).
+- **Grund:** Von Lino am 20.12. angenommen (Review 23CE9C33): „Homeoffice“ soll ganz lesbar sein, nichts doppelt.
+
 ## 04.12.2026: Die CSP der PWA kommt nur vom Backend
 
 - **Entscheidung:** Die PWA setzt keine eigene Content-Security-Policy (kein `<meta http-equiv>`, keine Kopie im Mock-Server `scripts/serve-build.mjs`). Maßgeblich ist `PWAContentSecurityPolicy` im Backend (Hashes der Inline-Skripte, `blob:` für Bild-/PDF-Vorschau und Downloads).
