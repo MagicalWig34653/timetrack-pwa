@@ -18,7 +18,8 @@ export const isoWeek = (monday: string) => {
 	return `${year}-W${String(week).padStart(2, '0')}`;
 };
 const today = berlinToday();
-export const wednesday = addDays(today, ((3 - weekday(today) + 7) % 7) || 7);
+// Always next week's Wednesday: on a Monday or Tuesday "the next Wednesday" lies in the current, seeded week.
+export const wednesday = addDays(today, 10 - weekday(today));
 export const monday = addDays(wednesday, -2);
 export const NOW = `${wednesday}T06:30:00Z`;
 /** Idle scenario: nothing recorded, plan Mon-Fri 08:00-16:00, the clock stands after the start of today's plan. */
