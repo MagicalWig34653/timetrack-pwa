@@ -444,14 +444,16 @@ export function createPlanningMock(deps: PlanningDeps) {
 			state.absences.push(withCount(accountId, { id: uuid(), version: 1, ...(normalize(input) as { input: AbsenceInput & { status: string } }).input }));
 		};
 		// The absences lie between monday-35 and monday+44. The /absences list shows one year, so near New Year an absence
-		// that would fall into the neighbour year moves by whole weeks into the current year (past the others); the rest stays.
+		// that would fall into the neighbour year moves by whole weeks into the current year (past the others, never onto the current week,
+		// so today stays free for specs that book time or vacation today); the rest stays.
 		const year = today.slice(0, 4);
 		const fit = (from: number, to: number): [string, string] => {
 			let shift = 0;
 			const span = () => [addDays(monday, from + shift), addDays(monday, to + shift)] as const;
 			const step = addDays(monday, to).slice(0, 4) > year ? -7 : 7;
 			const clashes = () => state.absences.some((a) => a.startDate <= span()[1] && span()[0] <= a.endDate);
-			while (span()[0].slice(0, 4) !== year || span()[1].slice(0, 4) !== year || (shift !== 0 && clashes())) shift += step;
+			const hitsThisWeek = () => shift !== 0 && span()[0] <= addDays(monday, 6) && span()[1] >= monday;
+			while (span()[0].slice(0, 4) !== year || span()[1].slice(0, 4) !== year || (shift !== 0 && clashes()) || hitsThisWeek()) shift += step;
 			return [...span()];
 		};
 		const [takenFrom, takenTo] = fit(-35, -33);
