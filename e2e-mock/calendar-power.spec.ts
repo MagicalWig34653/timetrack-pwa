@@ -92,20 +92,18 @@ test('an absence is moved by dragging and resized at its edge, with a conflict g
 	await context.close();
 });
 
-test('wide screens show the day details in a right inspector column without moving the grid', async ({ browser }) => {
+test('wide screens open the day details in a right column once a day is picked', async ({ browser }) => {
 	const { page, context } = await loginAsAdmin(browser, { viewport: { width: 1600, height: 1000 } });
 	await page.goto('/calendar?date=2032-06-07');
 	const grid = page.getByTestId('month-grid');
 	const before = (await grid.boundingBox())!;
 	const inspector = page.getByTestId('inspector');
-	const side = (await inspector.boundingBox())!;
-	expect(side.x).toBeGreaterThan(before.x + before.width - 2);
+	await expect(inspector).toHaveCount(0);
 	await tile(page, '2032-06-09').click();
-	await expect(page.getByTestId('day-detail')).toBeVisible();
+	await expect(inspector.getByTestId('day-detail')).toBeVisible();
 	const after = (await grid.boundingBox())!;
-	expect(Math.abs(after.width - before.width)).toBeLessThan(1);
-	expect(Math.abs(after.x - before.x)).toBeLessThan(1);
-	expect((await inspector.boundingBox())!.x).toBeCloseTo(side.x, 0);
+	expect(after.width).toBeLessThan(before.width - 200);
+	expect((await inspector.boundingBox())!.x).toBeGreaterThan(after.x + after.width - 2);
 	await page.setViewportSize({ width: 1200, height: 1000 });
 	const narrow = (await inspector.boundingBox())!;
 	const gridNarrow = (await grid.boundingBox())!;

@@ -37,8 +37,9 @@ export const dePlanning = {
 	'vacation.balance_with_snapshot': 'Für dieses Jahr gilt ein Stichtagsbestand: Er ersetzt Anspruch, Übertrag und alles davor. Gerechnet wird ab dem Stichtag.',
 	'vacation.available': 'Verfügbar',
 	'vacation.available_text': 'Noch nicht gebuchte Urlaubstage nach Abzug von genehmigtem und genommenem Urlaub.',
-	'vacation.available_after_planned': 'Verfügbar nach geplantem Urlaub',
-	'vacation.after_planned_text': 'Vorschau: zusätzlich abzüglich {planned} geplantem oder beantragtem Urlaub.',
+	'vacation.available_after_planned': 'Vorschau nach geplantem Urlaub',
+	'vacation.formula_toggle': 'So wird gerechnet',
+	'vacation.after_planned_text': 'Zusätzlich abzüglich {planned} geplantem oder beantragtem Urlaub.',
 	'vacation.row_entitlement': 'Jahresanspruch',
 	'vacation.row_adjustments': 'Korrekturen',
 	'vacation.expiry_note': 'Dein Übertrag von {days} verfällt laut Einstellung zum {date} Das wird nicht automatisch abgezogen. Prüfe die Regel deines Arbeitgebers.',
@@ -164,7 +165,7 @@ export const dePlanning = {
 
 	// calendar and plan
 	'calendar.title': 'Kalender',
-	'calendar.description': 'Feiertage, Ferien, Abwesenheiten und Planung auf einen Blick. Wähle einen Tag, um etwas einzutragen.',
+	'calendar.description': 'Wähle einen Tag, um etwas einzutragen.',
 	'calendar.nav_month': 'Monat wechseln',
 	'calendar.previous_month': 'Vorheriger Monat',
 	'calendar.next_month': 'Nächster Monat',
@@ -181,7 +182,6 @@ export const dePlanning = {
 	'calendar.plan': 'Planung',
 	'calendar.no_plan': 'Nicht geplant',
 	'calendar.worked': 'Ist {time}',
-	'calendar.pick_day': 'Wähle einen Tag, um Details zu sehen oder etwas einzutragen.',
 	'calendar.add_absence': 'Abwesenheit anlegen',
 	'calendar.add_plan': 'Planung festlegen',
 	'calendar.edit_plan': 'Planung ändern',
