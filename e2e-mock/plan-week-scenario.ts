@@ -1,7 +1,7 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { loginAsAdmin } from './helpers';
 
-// Shared scenario of the planner week sum (specs plan-week-recorded and plan-week-shots): the user worked Mon and Tue
+// Shared scenario of the planner week sum (spec plan-week-recorded): the user worked Mon and Tue
 // without a plan (9:00 each), worked 2:00 so far today (Wednesday), and planned Wed to Fri 08:00-16:00.
 // The clock of browser and mock is pinned to the next Wednesday morning (06:30 UTC), a week without seed data.
 const berlinToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
@@ -81,29 +81,4 @@ export async function daysSum(page: Page, view: 'grid' | 'list'): Promise<number
 	let sum = 0;
 	for (const date of weekDates) sum += secondsIn(await page.getByTestId(view === 'grid' ? `day-plan-${date}` : `plan-hours-${date}`).textContent()) ?? 0;
 	return sum;
-}
-
-/** Red outline around the given elements and a caption at the bottom of the page, for screenshots on the board. */
-export async function mark(page: Page, targets: Locator[], caption: string) {
-	const boxes = [];
-	for (const target of targets) {
-		const box = await target.boundingBox();
-		if (box) boxes.push({ x: box.x + (await page.evaluate(() => scrollX)), y: box.y + (await page.evaluate(() => scrollY)), width: box.width, height: box.height });
-	}
-	await page.evaluate(
-		({ boxes, caption }) => {
-			for (const b of boxes) {
-				const el = document.createElement('div');
-				el.setAttribute('data-shot-mark', '');
-				el.style.cssText = `position:absolute;left:${b.x - 4}px;top:${b.y - 3}px;width:${b.width + 8}px;height:${b.height + 6}px;outline:3px solid #e11d48;border-radius:6px;pointer-events:none;z-index:99999`;
-				document.body.appendChild(el);
-			}
-			const bar = document.createElement('div');
-			bar.setAttribute('data-shot-mark', '');
-			bar.textContent = caption;
-			bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;padding:8px 12px;background:#111827;color:#fff;font:600 14px/1.3 Inter,system-ui,sans-serif;z-index:99999;border-top:3px solid #e11d48';
-			document.body.appendChild(bar);
-		},
-		{ boxes, caption }
-	);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Absence } from '#lib/api/types.js';
-import { defaultStatusFor, hasApprovalWorkflow, isBookedAbsence, isOpenVacation, quickStatusesFor, STATUSES_BY_KIND, statusToSend } from './absence-status.js';
+import { defaultStatusFor, hasApprovalWorkflow, isOpenVacation, quickStatusesFor, STATUSES_BY_KIND, statusToSend } from './absence-status.js';
 import { absenceStatusLabel } from './labels.js';
 
 const entry = (kind: Absence['kind'], status: string) => ({ kind, status });
@@ -35,9 +35,6 @@ describe('absence status semantics (contract 0.36.0)', () => {
 	});
 
 	it('classifies booked and open entries without assuming a workflow for sick leave', () => {
-		expect(isBookedAbsence(entry('sick', 'recorded'))).toBe(true);
-		expect(isBookedAbsence(entry('vacation', 'approved'))).toBe(true);
-		expect(isBookedAbsence(entry('vacation', 'planned'))).toBe(false);
 		expect(isOpenVacation(entry('vacation', 'requested'))).toBe(true);
 		expect(isOpenVacation(entry('other', 'planned'))).toBe(false);
 	});

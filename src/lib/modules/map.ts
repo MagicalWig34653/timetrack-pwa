@@ -64,10 +64,6 @@ export function moduleOfPath(pathname: string): ModuleKey | null {
 	return null;
 }
 
-export function isCoreRoute(pathname: string): boolean {
-	return CORE_ROUTES.some((route) => covers(route, pathname));
-}
-
 /** Notification categories produced by a switchable module (ADR-0012); the other categories are core. */
 export const CATEGORY_MODULES = {
 	report_gap: 'reports',

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	addDays,
 	dayBounds,
-	dayLengthSeconds,
 	fromLocalInputValue,
 	isoWeekday,
 	localDateOf,
@@ -34,18 +33,6 @@ describe('local date helpers (Europe/Berlin)', () => {
 });
 
 describe('daylight saving days', () => {
-	it('has 23 hours on the spring-forward day', () => {
-		expect(dayLengthSeconds('2026-03-29')).toBe(23 * 3600);
-	});
-
-	it('has 25 hours on the fall-back day', () => {
-		expect(dayLengthSeconds('2026-10-25')).toBe(25 * 3600);
-	});
-
-	it('has 24 hours on ordinary days', () => {
-		expect(dayLengthSeconds('2026-10-14')).toBe(24 * 3600);
-	});
-
 	it('bounds the fall-back day at the right UTC instants', () => {
 		const { start, end } = dayBounds('2026-10-25');
 		expect(start.toISOString()).toBe('2026-10-24T22:00:00.000Z');

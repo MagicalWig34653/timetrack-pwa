@@ -1,24 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
 	hasWriteScope,
-	isMcpScope,
-	isSubset,
 	isWriteScope,
 	MCP_SCOPES,
 	mcpServerUrl,
 	normalizeScopes,
 	READ_ONLY_SCOPES,
 	READ_WRITE_SCOPES,
-	sameScopes,
 	toggleScope
 } from './scopes.js';
 
 describe('scope helpers', () => {
 	it('knows the seven ADR-0009 scopes', () => {
 		expect([...MCP_SCOPES]).toEqual(['time:read', 'time:write', 'schedule:read', 'schedule:write', 'reports:read', 'reports:write', 'documents:read']);
-		expect(isMcpScope('time:read')).toBe(true);
-		expect(isMcpScope('admin:all')).toBe(false);
-		expect(isMcpScope(3)).toBe(false);
 	});
 
 	it('marks exactly the :write scopes', () => {
@@ -41,12 +35,7 @@ describe('scope helpers', () => {
 		expect(toggleScope(['time:read', 'time:write'], 'time:write', false)).toEqual(['time:read']);
 	});
 
-	it('compares sets regardless of order and detects subsets', () => {
-		expect(sameScopes(['time:write', 'time:read'], ['time:read', 'time:write'])).toBe(true);
-		expect(sameScopes(['time:read'], ['time:read', 'time:write'])).toBe(false);
-		expect(isSubset(['time:read'], ['time:read', 'time:write'])).toBe(true);
-		expect(isSubset(['reports:read'], ['time:read'])).toBe(false);
-		expect(isSubset([], [])).toBe(true);
+	it('detects a write scope in a selection', () => {
 		expect(hasWriteScope(['time:read', 'reports:write'])).toBe(true);
 		expect(hasWriteScope(READ_ONLY_SCOPES)).toBe(false);
 	});

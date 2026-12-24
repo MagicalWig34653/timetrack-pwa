@@ -11,19 +11,12 @@ export function normalizeRange(a: string, b: string): DateRange {
 	return a <= b ? { start: a, end: b } : { start: b, end: a };
 }
 
-/** Number of days in the range, inclusive. */
-export function rangeLength(range: DateRange): number {
-	return Math.round((Date.parse(`${range.end}T00:00:00Z`) - Date.parse(`${range.start}T00:00:00Z`)) / 86_400_000) + 1;
-}
-
 /** All ISO dates of the range, in order. */
 export function rangeDates(range: DateRange): string[] {
 	const out: string[] = [];
 	for (let d = range.start; d <= range.end; d = addDays(d, 1)) out.push(d);
 	return out;
 }
-
-export const rangeContains = (range: DateRange, date: string) => range.start <= date && date <= range.end;
 
 /** Shifts a range by whole days (negative = earlier). */
 export function shiftRange(range: DateRange, days: number): DateRange {
@@ -82,13 +75,6 @@ export function selectionRuns(dates: string[]): DateRange[] {
 		else runs.push({ start: date, end: date });
 	}
 	return runs;
-}
-
-/** Outer bounds of a selection, null when empty. */
-export function selectionBounds(dates: string[]): DateRange | null {
-	if (dates.length === 0) return null;
-	const sorted = sortedUnique(dates);
-	return { start: sorted[0], end: sorted[sorted.length - 1] };
 }
 
 /** Keyboard cursor movement in the month/week grid. */

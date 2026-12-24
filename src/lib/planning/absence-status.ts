@@ -28,11 +28,6 @@ export function quickStatusesFor(kind: AbsenceKind | string): readonly AbsenceSt
 
 export const isCancelledLike = (status: string) => status === 'cancelled' || status === 'rejected';
 
-/** The entry is decided / happened: approved or taken vacation, recorded sick/excused/other entries (legacy values count too). */
-export function isBookedAbsence(absence: Pick<Absence, 'kind' | 'status'>): boolean {
-	return absence.status === 'approved' || absence.status === 'taken' || absence.status === 'recorded';
-}
-
 /** Vacation that is planned or requested only (hollow display, open warning). Never true for the other kinds. */
 export function isOpenVacation(absence: Pick<Absence, 'kind' | 'status'>): boolean {
 	return absence.kind === 'vacation' && (absence.status === 'planned' || absence.status === 'requested');

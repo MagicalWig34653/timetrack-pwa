@@ -40,6 +40,3 @@ export function shiftWeek({ year, week }: IsoWeek, delta: number): IsoWeek {
 	return isoWeekOf(addDays(weekStartDate(year, week), delta * 7));
 }
 
-export function compareWeeks(a: IsoWeek, b: IsoWeek): number {
-	return a.year !== b.year ? a.year - b.year : a.week - b.week;
-}
