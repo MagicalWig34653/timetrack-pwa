@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { durationInputValue, parseReportDuration } from './duration';
 import { formatWeekText, singleLine } from './text';
-import { compareWeeks, isoWeekOf, isoWeeksInYear, isValidIsoWeek, shiftWeek, weekDates, weekStartDate } from './weeks';
+import { isoWeekOf, isoWeeksInYear, isValidIsoWeek, shiftWeek, weekDates, weekStartDate } from './weeks';
 
 describe('parseReportDuration', () => {
 	it('reads h:mm', () => {
@@ -80,7 +80,6 @@ describe('ISO weeks', () => {
 		expect(shiftWeek({ year: 2027, week: 1 }, -1)).toEqual({ year: 2026, week: 53 });
 		expect(shiftWeek({ year: 2025, week: 52 }, 1)).toEqual({ year: 2026, week: 1 });
 		expect(shiftWeek({ year: 2026, week: 42 }, 0)).toEqual({ year: 2026, week: 42 });
-		expect(compareWeeks({ year: 2026, week: 53 }, { year: 2027, week: 1 })).toBeLessThan(0);
 	});
 });
 

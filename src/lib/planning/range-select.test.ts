@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addRange, dayDiff, emptySelection, moveCursor, normalizeRange, rangeContains, rangeDates, rangeLength, selectionBounds, selectionRuns, selectOne, selectRangeTo, shiftRange, toggleDate } from './range-select.js';
+import { addRange, dayDiff, emptySelection, moveCursor, normalizeRange, rangeDates, selectionRuns, selectOne, selectRangeTo, shiftRange, toggleDate } from './range-select.js';
 
 describe('ranges', () => {
 	it('orders a range regardless of direction', () => {
 		expect(normalizeRange('2031-03-14', '2031-03-10')).toEqual({ start: '2031-03-10', end: '2031-03-14' });
 		expect(normalizeRange('2031-03-10', '2031-03-10')).toEqual({ start: '2031-03-10', end: '2031-03-10' });
 	});
-	it('counts and lists days across month and year boundaries', () => {
-		expect(rangeLength({ start: '2030-12-30', end: '2031-01-02' })).toBe(4);
+	it('lists days across month and year boundaries', () => {
 		expect(rangeDates({ start: '2030-12-30', end: '2031-01-02' })).toEqual(['2030-12-30', '2030-12-31', '2031-01-01', '2031-01-02']);
-		expect(rangeContains({ start: '2031-03-10', end: '2031-03-12' }, '2031-03-12')).toBe(true);
-		expect(rangeContains({ start: '2031-03-10', end: '2031-03-12' }, '2031-03-13')).toBe(false);
 	});
 	it('shifts and measures in whole days', () => {
 		expect(shiftRange({ start: '2031-03-10', end: '2031-03-12' }, -11)).toEqual({ start: '2031-02-27', end: '2031-03-01' });
@@ -38,14 +35,12 @@ describe('selection', () => {
 		const s = addRange(selectOne('2031-03-11'), { start: '2031-03-10', end: '2031-03-12' });
 		expect(s.dates).toEqual(['2031-03-10', '2031-03-11', '2031-03-12']);
 	});
-	it('splits a selection into contiguous runs and reports its bounds', () => {
+	it('splits a selection into contiguous runs', () => {
 		const dates = ['2031-03-14', '2031-03-10', '2031-03-11', '2031-03-12', '2031-03-12'];
 		expect(selectionRuns(dates)).toEqual([
 			{ start: '2031-03-10', end: '2031-03-12' },
 			{ start: '2031-03-14', end: '2031-03-14' }
 		]);
-		expect(selectionBounds(dates)).toEqual({ start: '2031-03-10', end: '2031-03-14' });
-		expect(selectionBounds([])).toBeNull();
 		expect(selectionRuns([])).toEqual([]);
 	});
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MODULE_KEYS } from '#lib/api/types.js';
 import { de } from '#lib/i18n/de.js';
 import { ADMIN_LINKS, MAIN_LINKS, SETTINGS_ADMIN_LINKS, SETTINGS_LINKS } from '#lib/nav.js';
-import { CATEGORY_MODULES, CORE_ROUTES, isCoreRoute, MODULE_ROUTES, moduleOfPath } from './map.js';
+import { CATEGORY_MODULES, CORE_ROUTES, MODULE_ROUTES, moduleOfPath } from './map.js';
 
 /** Every page file under src/routes, as the URL path it serves (route groups removed, [param] kept as a sample value). */
 const pages = Object.keys(import.meta.glob('/src/routes/**/+page.svelte')).map((file) => {
@@ -17,7 +17,8 @@ const pages = Object.keys(import.meta.glob('/src/routes/**/+page.svelte')).map((
 /** Owners of a path: 'core' and/or module keys. A well-classified path has exactly one. */
 function owners(path: string): string[] {
 	const result = new Set<string>();
-	if (isCoreRoute(path)) result.add('core');
+	// '/' and '/settings' are exact; every other core route also covers its sub-pages.
+	if (CORE_ROUTES.some((r) => path === r || (r !== '/' && r !== '/settings' && path.startsWith(r + '/')))) result.add('core');
 	const module = moduleOfPath(path);
 	if (module) result.add(module);
 	return [...result];

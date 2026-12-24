@@ -151,12 +151,6 @@ export function dayBounds(date: string, timeZone = DEFAULT_TIMEZONE): { start: D
 	return { start: zonedTimeToInstant(date, '00:00', timeZone), end: zonedTimeToInstant(addDays(date, 1), '00:00', timeZone) };
 }
 
-/** Real length of a local day in seconds: 82800 (23 h) on spring-forward, 90000 (25 h) on fall-back days. */
-export function dayLengthSeconds(date: string, timeZone = DEFAULT_TIMEZONE): number {
-	const { start, end } = dayBounds(date, timeZone);
-	return (end.getTime() - start.getTime()) / 1000;
-}
-
 export function todayLocal(timeZone = DEFAULT_TIMEZONE, now: Date = new Date()): string {
 	return localDateOf(now, timeZone);
 }

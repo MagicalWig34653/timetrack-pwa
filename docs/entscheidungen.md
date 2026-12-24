@@ -65,3 +65,8 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** Ein Leerzeichen vor `·`, `–`, `(` oder `½` am Anfang eines `{#if}`/`{:else}`-Blocks steht als `{' '}`; `src/lib/i18n/separators.test.ts` prüft alle `.svelte`-Dateien.
 - **Grund:** Svelte entfernt das Leerzeichen dort, in der Oberfläche stand „Homeoffice· Geplant“ (18 Stellen).
+
+## 24.12.2026: Lizenzbeilage nur erzeugen, nicht einchecken (Karte D72AC02D)
+
+- **Entscheidung:** `static/THIRD-PARTY-NOTICES.txt` steht in `.gitignore`; `build`, `dev`, `dev:mock` und `prepare` erzeugen sie. Das Backend-Image baut mit `npm ci && npm run build` und liefert sie weiter aus (Test `e2e-pwa/license-notices.spec.ts`).
+- **Grund:** Jede Versionsanhebung machte die CI rot, bis jemand die eingecheckte Datei von Hand neu erzeugte.

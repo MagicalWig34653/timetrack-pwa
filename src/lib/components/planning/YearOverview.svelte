@@ -2,6 +2,7 @@
 	import type { Absence, CalendarDay, DayEvaluation, WorkModel } from '#lib/api/types.js';
 	import { api } from '#lib/api/client.js';
 	import { t } from '#lib/i18n/index.js';
+	import { isOpenVacation } from '#lib/planning/absence-status.js';
 	import { dayInfo, dayWorkState, monthGrid } from '#lib/planning/calendar.js';
 	import { heatLevel } from '#lib/planning/cell-model.js';
 	import { weekdayLabel } from '#lib/time/labels.js';
@@ -43,7 +44,7 @@
 		const ev = byDate.get(date);
 		const level = heatLevel(ev ? ev.evaluatedWorkSeconds + ev.creditSeconds : 0, ev?.targetSeconds ?? 0);
 		const state = dayWorkState(info, models);
-		return { level, open: info.absences.some((a) => a.kind === 'vacation' && (a.status === 'planned' || a.status === 'requested')), booked: info.absences.some((a) => a.kind === 'vacation' && (a.status === 'approved' || a.status === 'taken')), sick: info.absences.some((a) => a.kind === 'sick'), other: info.absences.some((a) => a.kind === 'excused' || a.kind === 'other'), holiday: info.holidays.length > 0, free: state === 'free' };
+		return { level, open: info.absences.some(isOpenVacation), booked: info.absences.some((a) => a.kind === 'vacation' && (a.status === 'approved' || a.status === 'taken')), sick: info.absences.some((a) => a.kind === 'sick'), other: info.absences.some((a) => a.kind === 'excused' || a.kind === 'other'), holiday: info.holidays.length > 0, free: state === 'free' };
 	}
 </script>
 

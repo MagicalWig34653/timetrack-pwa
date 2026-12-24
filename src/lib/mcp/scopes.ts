@@ -11,10 +11,6 @@ export const MCP_SCOPES: readonly McpScope[] = [
 	'documents:read'
 ];
 
-export function isMcpScope(value: unknown): value is McpScope {
-	return typeof value === 'string' && (MCP_SCOPES as readonly string[]).includes(value);
-}
-
 /** Write scopes change data and are highlighted in the UI. */
 export function isWriteScope(scope: McpScope): boolean {
 	return scope.endsWith(':write');
@@ -31,16 +27,6 @@ export function normalizeScopes(scopes: readonly string[]): McpScope[] {
 
 export function toggleScope(selected: readonly McpScope[], scope: McpScope, on: boolean): McpScope[] {
 	return normalizeScopes(on ? [...selected, scope] : selected.filter((s) => s !== scope));
-}
-
-export function sameScopes(a: readonly McpScope[], b: readonly McpScope[]): boolean {
-	const x = normalizeScopes(a);
-	const y = normalizeScopes(b);
-	return x.length === y.length && x.every((s, i) => s === y[i]);
-}
-
-export function isSubset(subset: readonly McpScope[], of: readonly McpScope[]): boolean {
-	return subset.every((s) => of.includes(s));
 }
 
 export function hasWriteScope(scopes: readonly McpScope[]): boolean {

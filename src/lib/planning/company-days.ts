@@ -31,8 +31,6 @@ export interface CompanyDayRow {
 	name: string;
 }
 
-export const toRow = (d: CompanyDay): CompanyDayRow => ({ date: `${String(d.day).padStart(2, '0')}.${String(d.month).padStart(2, '0')}.`, treatment: d.treatment, name: d.name ?? '' });
-
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /** "24.12." / "24.12" -> {month, day}; null for invalid dates and for 29.02. (the server rejects it, ADR-0029). */

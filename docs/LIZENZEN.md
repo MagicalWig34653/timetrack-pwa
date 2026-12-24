@@ -1,7 +1,8 @@
 # PWA: Lizenzbeilage und Testwerkzeuge
 
 `npm run build` erzeugt `static/THIRD-PARTY-NOTICES.txt` aus den installierten
-Paketmetadaten und Lizenzdateien. Die Datei wird mit dem PWA-Build ausgeliefert
+Paketmetadaten und Lizenzdateien. Sie ist nicht eingecheckt (`.gitignore`);
+auch `dev`, `dev:mock` und `npm ci`/`npm install` (`prepare`) erzeugen sie. Die Datei wird mit dem PWA-Build ausgeliefert
 und ist im Hilfe-Dialog verlinkt. Der Generator umfasst die Laufzeitabhängigkeiten, alle in `src/` importierten (gebündelten) Pakete auch aus den devDependencies
 (`pdf-lib`, `pdfjs-dist` und die transitiven Pakete) sowie die ausgelieferte
 Inter-Schrift (OFL-1.1). `pdfjs-dist` 6.4.299 enthält im npm-Paket keine eigene
