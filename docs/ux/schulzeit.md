@@ -8,8 +8,7 @@ Erinnern) plus Durchspielen jedes Wegs im Mock-Build. In dieser Umgebung gibt es
 Artefakt-Skills), daher ohne Skill-Unterstützung.
 
 **Umgesetzt am 26.11.2026** (Karte 218E0EBC): siehe [handoffs/SCHULZEIT.md](../handoffs/SCHULZEIT.md). Die Tabelle unten
-beschreibt den Stand vor dem Umbau. Durchspiel-Test: `e2e-mock/ux-school-paths.spec.ts` (Screenshots mit
-`SCREENSHOT_DIR=docs/ux/img`). Der Mock rechnet die Schulregel wie das Backend (ADR-0004, ADR-0028).
+beschreibt den Stand vor dem Umbau. Der Mock rechnet die Schulregel wie das Backend (ADR-0004, ADR-0028).
 
 ## Fachliche Regel (was „richtig“ heißt)
 
