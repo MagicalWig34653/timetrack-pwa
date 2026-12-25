@@ -12,7 +12,7 @@
 	import { moveCursor, type CursorMove, type DateRange } from '#lib/planning/range-select.js';
 	import { weekdayIndex } from '#lib/planning/month-pills.js';
 	import { formatDateShort, isoWeekNumber } from '#lib/time/dates.js';
-	import { dotsOf, DOT_CLASSES } from '#lib/planning/dots.js';
+	import { dotsOf, MARK_CLASSES } from '#lib/planning/dots.js';
 	import { weekdayLabel } from '#lib/time/labels.js';
 	import { tick } from 'svelte';
 	import type { WeekBalance } from '#lib/planning/week-balance.js';
@@ -325,7 +325,7 @@
 	</div>
 </div>
 
-<!-- compact month grid (phone): iOS-like cells with coloured dots; the week list below shows the details of one week -->
+<!-- compact month grid (phone): iOS-like cells with one short word per entry; the week list below shows the details of one week -->
 	<div class="sm:hidden" data-testid="phone-month" role="grid" aria-label={label} style={rangeMode ? 'touch-action: none' : ''}>
 		<div class="grid grid-cols-7 text-center text-[11px] font-medium text-muted-foreground" role="row">
 			{#each [1, 2, 3, 4, 5, 6, 7] as weekday (weekday)}<span role="columnheader" class="py-1">{weekdayLabel(weekday)}</span>{/each}
@@ -336,6 +336,7 @@
 					{@const info = infoOf(date)}
 					{@const state = stateOf(info)}
 					{@const dots = dotsOf(info, hidden)}
+					{@const marks = dots.filter((d) => d.kind !== 'worked')}
 					{@const pcell = cells.get(date)}
 					<div role="gridcell" class="p-px">
 						<button
@@ -353,11 +354,14 @@
 							use:contextmenu={(target) => menuFor(date, target)}
 						>
 							<span class="text-sm tabular-nums {date === today ? 'inline-flex size-6 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground' : isOtherMonth(date) ? 'font-normal text-muted-foreground' : 'font-medium'}">{Number(date.slice(8))}</span>
-							<span class="flex min-h-2 flex-wrap items-center justify-center gap-0.5" aria-hidden="true">
-								{#each dots.slice(0, 4) as dot, index (index)}
-									<span class="size-1.5 rounded-full {DOT_CLASSES[dot.color]} {dot.hollow ? 'bg-transparent! ring-1 ring-current' : ''}" data-dot={dot.kind}></span>
+							<!-- a word per mark, not only a colour; dashed = planned or half -->
+							<span class="flex w-full flex-col items-stretch gap-px text-[11px] leading-[13px]" aria-hidden="true">
+								{#each marks.slice(0, 2) as dot, index (index)}
+									<span class="truncate rounded-[3px] border {MARK_CLASSES[dot.color]} {dot.hollow ? 'border-dashed border-current' : 'border-transparent'}" data-dot={dot.kind}>{t(`cal.mark.${dot.color}`)}</span>
 								{/each}
+								{#if marks.length > 2}<span class="text-muted-foreground">+{marks.length - 2}</span>{/if}
 							</span>
+							{#if dots.some((d) => d.kind === 'worked')}<span class="absolute top-0.5 right-1 text-[11px] leading-none text-muted-foreground" aria-hidden="true" data-dot="worked">✓</span>{/if}
 						</button>
 					</div>
 				{/each}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError } from '#lib/api/errors.js';
 	import { MODULE_KEYS, type ModuleKey, type ServerModule } from '#lib/api/types.js';
@@ -78,11 +80,11 @@
 <PageHeader title={t('admin_modules.title')} description={t('admin_modules.description')} />
 
 {#if loading}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if unavailable}
 	<Alert variant="warning" data-testid="modules-unavailable">{t('modules.unavailable')}</Alert>
 {:else if !server}
-	<Alert variant="destructive">{error}</Alert>
+	<LoadError message={error} />
 {:else}
 	<div class="flex flex-col gap-4">
 		<Alert data-testid="admin-modules-note">{t('admin_modules.note')}</Alert>

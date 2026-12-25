@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import StatusChip from '#lib/components/app/StatusChip.svelte';
 	import { Alert } from '#lib/components/ui/alert/index.js';
@@ -125,6 +126,7 @@
 
 	async function withdraw() {
 		if (!editingId) return;
+		if (!(await confirmAction({ title: t('ask.vote.title'), text: t('ask.vote.text'), confirmLabel: t('ask.vote.action') }))) return;
 		busy = true;
 		formError = '';
 		const id = editingId;

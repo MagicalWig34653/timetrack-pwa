@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { onMount } from 'svelte';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -39,11 +41,11 @@
 </PageHeader>
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="grid gap-6 lg:grid-cols-2">
 		<section class="flex min-w-0 flex-col gap-3" aria-labelledby="polls-title">

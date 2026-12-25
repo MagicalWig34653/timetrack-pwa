@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError } from '#lib/api/errors.js';
@@ -142,9 +144,9 @@
 	{#if notice}<Alert variant="success" data-testid="accounts-notice">{notice}</Alert>{/if}
 	{#if rowError}<Alert variant="destructive">{rowError}</Alert>{/if}
 	{#if loadError}
-		<Alert variant="destructive">{loadError}</Alert>
+		<LoadError message={loadError} />
 	{:else if loading && items.length === 0}
-		<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+		<Skeleton />
 	{:else}
 		<p class="text-sm text-muted-foreground" data-testid="accounts-count">{total === 1 ? t('accounts.count_one') : t('accounts.count', { total })}</p>
 		<ul class="flex flex-col gap-3" aria-label={t('accounts.list')} data-testid="account-list">

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import { api } from '#lib/api/client.js';
 	import { MODULE_KEYS, type ModuleKey, type VacationSettings, type WorkModel } from '#lib/api/types.js';
@@ -172,9 +174,9 @@
 <PageHeader title={t('onboarding.title')} description={t('onboarding.description')} />
 
 {#if loadError}
-	<Alert variant="destructive">{loadError}</Alert>
+	<LoadError message={loadError} />
 {:else if !ready || !draft}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else}
 	<div class="flex max-w-[720px] flex-col gap-5" data-testid="onboarding">
 		<nav aria-label={t('onboarding.steps')}>

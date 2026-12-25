@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import type { DayEvaluation, Place, PlanDay, Segment, Suggestion, TimeAccount } from '#lib/api/types.js';
 	import Banner from '#lib/components/app/Banner.svelte';
@@ -124,11 +126,11 @@
 <PageHeader title={t('home.title', { name })} description={t('home.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-4">
 		{#if showSetupBanner}
@@ -186,7 +188,10 @@
 			</div>
 		{/if}
 
-		<TimerCard {running} {places} {now} {timeZone} last={continuable} {preset} onchange={onTimerChange} />
+		<!-- phone: the timer is the main task and stays above banners and figures -->
+		<div class="max-sm:order-first" data-testid="home-timer">
+			<TimerCard {running} {places} {now} {timeZone} last={continuable} {preset} onchange={onTimerChange} />
+		</div>
 
 		<Card>
 			<CardHeader>

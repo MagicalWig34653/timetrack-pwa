@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { moduleStore } from '#lib/modules/store.svelte.js';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { ImportJob, WorkModel, ImportPreview, ImportProfile, ImportResult, ImportTemplate, RawPreview, WorktimeAction, WorktimeRemarkRule } from '#lib/api/types.js';
@@ -408,6 +410,7 @@
 	}
 
 	async function deleteTemplate(template: ImportTemplate) {
+		if (!(await confirmAction({ title: t('ask.import_template.title'), text: t('ask.import_template.text', { name: template.name }), confirmLabel: t('ask.import_template.action') }))) return;
 		error = '';
 		try {
 			await api.deleteImportTemplate(template.id);
@@ -486,6 +489,7 @@
 
 	async function discard() {
 		if (!job) return;
+		if (!(await confirmAction({ title: t('ask.import_discard.title'), text: t('ask.import_discard.text'), confirmLabel: t('ask.import_discard.action') }))) return;
 		busy = true;
 		try {
 			await api.discardImport(job.id);
@@ -695,7 +699,7 @@
 		</label>
 		<h3 class="font-medium">{t('import.raw_title')}</h3>
 		{#if rawLoading}
-			<p class="text-sm text-muted-foreground">{t('import.raw_loading')}</p>
+			<Skeleton label={t('import.raw_loading')} />
 		{:else}
 			<RawTable rows={raw.rows} headerRow={Number(form.headerRow) || 0} onheader={(row) => (form.headerRow = String(row))} />
 		{/if}

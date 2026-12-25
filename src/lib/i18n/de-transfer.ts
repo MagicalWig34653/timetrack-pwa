@@ -253,7 +253,7 @@ export const deTransfer = {
 	'storage.s3_required': 'Endpunkt, Region, Bucket und Schlüssel-ID sind nötig, weil eine Regel S3 verwendet.',
 	'storage.save': 'Speichern',
 	'storage.saved': 'Einstellungen gespeichert. Sie gelten für neue Uploads.',
-	'storage.error_no_secret_key': 'Auf dem Server fehlt der Schlüssel STORAGE_SECRET_KEY. Ohne ihn kann keine S3-Konfiguration gespeichert werden. Der Betreiber muss ihn setzen und den Server neu starten.',
+	'storage.error_no_secret_key': 'Auf dem Server fehlt ein geheimer Schlüssel für den Dateispeicher. Wer den Server betreibt, muss ihn setzen und den Server neu starten.',
 	'storage.fix_form': 'Bitte korrigiere die markierten Felder.',
 
 	// attachments

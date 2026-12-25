@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { contextmenu, type MenuEntry } from '#lib/a11y/context-menu.svelte.js';
@@ -181,6 +184,7 @@
 	}
 
 	async function remove(absence: Absence) {
+		if (!(await confirmAction({ title: t('ask.absence.title'), text: t('ask.absence.text', { kind: absenceKindLabel(absence.kind), from: formatDateNumeric(absence.startDate), to: formatDateNumeric(absence.endDate) }), confirmLabel: t('ask.absence.action') }))) return;
 		error = '';
 		notice = '';
 		try {
@@ -238,11 +242,11 @@
 <PageHeader title={t('absences.title')} description={t('absences.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-end gap-3">

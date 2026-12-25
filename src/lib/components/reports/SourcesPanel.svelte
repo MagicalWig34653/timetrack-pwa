@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { ReportSource } from '#lib/api/types.js';
 	import { Alert } from '#lib/components/ui/alert/index.js';
@@ -30,11 +33,16 @@
 	let input: HTMLInputElement | undefined = $state();
 	const dates = $derived(weekDates(year, week));
 
+	let failed = $state(false);
+
 	async function refresh() {
+		failed = false;
+		error = '';
 		try {
 			sources = await api.listReportSources(year, week);
 			onchange?.(sources.length);
 		} catch (e) {
+			failed = true;
 			error = errorMessage(e);
 		} finally {
 			loading = false;
@@ -122,6 +130,7 @@
 	}
 
 	async function remove(source: ReportSource) {
+		if (!(await confirmAction({ title: t('ask.source.title'), text: t('ask.source.text', { name: nameOf(source) }), confirmLabel: t('ask.source.action') }))) return;
 		error = notice = '';
 		busy = true;
 		try {
@@ -145,11 +154,13 @@
 		<p class="text-xs text-muted-foreground">{t('reports.sources.text')}</p>
 	</div>
 
-	{#if error}<Alert variant="destructive" data-testid="sources-error">{error}</Alert>{/if}
+	{#if error && !failed}<Alert variant="destructive" data-testid="sources-error">{error}</Alert>{/if}
 	{#if notice}<Alert variant="success" data-testid="sources-notice">{notice}</Alert>{/if}
 
 	{#if loading}
-		<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+		<Skeleton compact />
+	{:else if failed}
+		<LoadError message={error} onretry={refresh} testid="sources-error" />
 	{:else}
 		<ul class="flex flex-col gap-2" aria-label={t('reports.sources.list')} data-testid="source-list">
 			{#each sources as source (source.id)}

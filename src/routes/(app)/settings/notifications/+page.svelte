@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import {
@@ -157,6 +160,12 @@
 
 	async function disable() {
 		if (pushBusy || !thisDeviceId) return;
+		if (!(await confirmAction({ title: t('ask.push.title'), text: t('ask.push.text'), confirmLabel: t('ask.push.action') }))) return;
+		await dropThisDevice();
+	}
+
+	async function dropThisDevice() {
+		if (pushBusy || !thisDeviceId) return;
 		pushBusy = true;
 		pushNotice = '';
 		pushError = '';
@@ -176,6 +185,7 @@
 	async function removeDevice(info: PushSubscriptionInfo) {
 		if (pushBusy) return;
 		if (info.id === thisDeviceId) return disable();
+		if (!(await confirmAction({ title: t('ask.device.title'), text: t('ask.device.text', { name: info.userAgent ?? info.host ?? '' }), confirmLabel: t('ask.device.action') }))) return;
 		pushBusy = true;
 		pushNotice = '';
 		pushError = '';
@@ -211,11 +221,13 @@
 			await api.sendTestPushDevice(info.id);
 			appleNotice = t('apnsdev.test_sent');
 		});
-	const removeAppleDevice = (info: PushDeviceInfo) =>
-		appleAction(async () => {
+	const removeAppleDevice = async (info: PushDeviceInfo) => {
+		if (!(await confirmAction({ title: t('ask.device.title'), text: t('ask.device.text', { name: info.label || t(`apnsdev.platform.${info.platform}`) }), confirmLabel: t('ask.device.action') }))) return;
+		await appleAction(async () => {
 			await api.deletePushDevice(info.id);
 			appleNotice = t('apnsdev.removed');
 		});
+	};
 
 	async function sendTest(info: PushSubscriptionInfo) {
 		if (pushBusy) return;
@@ -242,11 +254,11 @@
 <PageHeader title={t('notif_settings.title')} description={t('notif_settings.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-6">
 		<form class="flex flex-col gap-6" onsubmit={save} novalidate>

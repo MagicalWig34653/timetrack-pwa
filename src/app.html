@@ -156,9 +156,20 @@
 				if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark");
 			}
 		</script>
+		<!-- shown until the app has mounted: the shape of a page instead of a blank screen (the CSP allows files, not inline styles) -->
+		<link rel="stylesheet" href="/boot.css" />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div id="boot-skeleton" role="status" aria-label="Wird geladen">
+			<div class="boot-nav" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+			<div class="boot-main" aria-hidden="true">
+				<i class="boot-title"></i>
+				<div class="boot-card"><i></i><i></i><i></i></div>
+				<div class="boot-card"><i></i><i></i><i></i></div>
+				<div class="boot-card"><i></i><i></i><i></i></div>
+			</div>
+		</div>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

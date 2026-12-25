@@ -75,9 +75,8 @@
 				</div>
 			</div>
 
+			{#if (path && view.kind === 'not_found') || errorId}
 			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-muted/60 px-3.5 py-3 text-[13px]" data-testid="error-details">
-				<dt class="text-muted-foreground">{t('errorpage.status')}</dt>
-				<dd class="font-mono">{status}</dd>
 				{#if path && view.kind === 'not_found'}
 					<dt class="text-muted-foreground">{t('errorpage.requested')}</dt>
 					<dd class="font-mono break-all" data-testid="error-path">{path}</dd>
@@ -87,6 +86,7 @@
 					<dd class="font-mono" data-testid="error-id">{errorId}</dd>
 				{/if}
 			</dl>
+			{/if}
 			{#if errorId}<p class="-mt-2 text-[13px] text-muted-foreground">{t('errorpage.report_hint')}</p>{/if}
 
 			{#if view.kind === 'unauthorized' || retryable}

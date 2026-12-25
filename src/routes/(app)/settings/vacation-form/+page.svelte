@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import ConfirmDialog from '#lib/components/app/ConfirmDialog.svelte';
 	import Unavailable from '#lib/components/planning/Unavailable.svelte';
@@ -250,11 +252,11 @@
 <PageHeader title={t('vform.title')} description={t('vform.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('vform.loading')}</p>
+	<Skeleton label={t('vform.loading')} />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-4">
 		<p class="text-sm text-muted-foreground" data-testid="vform-privacy">{t('vform.privacy')}</p>

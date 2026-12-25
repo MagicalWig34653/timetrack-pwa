@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { FileMeta } from '#lib/api/types.js';
 	import AttachmentPreviewDialog from '#lib/components/transfer/AttachmentPreviewDialog.svelte';
@@ -24,13 +27,20 @@
 	let input: HTMLInputElement | undefined = $state();
 	let previewing = $state<FileMeta | null>(null);
 
+	let failed = $state(false);
+
 	async function refresh() {
+		failed = false;
+		error = '';
 		try {
 			files = await api.listAbsenceAttachments(absenceId);
 			onchange?.(files.length);
 		} catch (e) {
 			if (e instanceof ApiError && (e.status === 404 || e.status === 501)) unavailable = true;
-			else error = errorMessage(e);
+			else {
+				failed = true;
+				error = errorMessage(e);
+			}
 		} finally {
 			loading = false;
 		}
@@ -86,6 +96,7 @@
 	}
 
 	async function remove(file: FileMeta) {
+		if (!(await confirmAction({ title: t('ask.attachment.title'), text: t('ask.attachment.text', { name: file.name }), confirmLabel: t('ask.attachment.action') }))) return;
 		error = notice = '';
 		busy = true;
 		try {
@@ -108,11 +119,13 @@
 		<p class="text-xs text-muted-foreground">{t('attachments.text')}</p>
 	</div>
 	{#if loading}
-		<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+		<Skeleton compact />
+	{:else if failed}
+		<LoadError message={error} onretry={refresh} testid="attachment-error" />
 	{:else if unavailable}
 		<p class="text-sm text-muted-foreground" data-testid="attachments-unavailable">{t('attachments.unavailable')}</p>
 	{:else}
-		{#if error}<Alert variant="destructive" data-testid="attachment-error">{error}</Alert>{/if}
+		{#if error && !failed}<Alert variant="destructive" data-testid="attachment-error">{error}</Alert>{/if}
 		{#if notice}<Alert variant="success" data-testid="attachment-notice">{notice}</Alert>{/if}
 		<ul class="flex flex-col gap-2" aria-label={t('attachments.list')} data-testid="attachment-list">
 			{#each files as file (file.id)}

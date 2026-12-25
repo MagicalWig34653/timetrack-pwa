@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { confirmDialog } from '#lib/test-confirm.js';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -186,6 +187,7 @@ describe('ImportWizard', () => {
 		await u.click(screen.getByRole('button', { name: 'Anwenden' }));
 		expect(screen.getByLabelText('Datum')).toHaveValue('0');
 		await u.click(screen.getByRole('button', { name: 'Vorlage löschen' }));
+		await confirmDialog();
 		await screen.findByText('Vorlage gelöscht.');
 		expect(await api.listImportTemplates()).toEqual([]);
 	});
@@ -231,6 +233,7 @@ describe('ImportWizard', () => {
 		await u.click(screen.getByRole('button', { name: 'Weiter' }));
 		await screen.findByRole('heading', { name: 'Blatt und Kopfzeile' });
 		await u.click(screen.getByRole('button', { name: 'Import verwerfen' }));
+		await confirmDialog();
 		await screen.findByText('Der Import wurde verworfen. Es wurde nichts übernommen.');
 		expect(mock.calls.some((c) => c.method === 'DELETE' && c.path.includes('/imports/'))).toBe(true);
 		expect(screen.getByTestId('dropzone')).toBeInTheDocument();
@@ -387,7 +390,7 @@ describe('Storage settings', () => {
 		await screen.findByTestId('storage-rules');
 		vi.spyOn(api, 'putStorageSettings').mockRejectedValue(new ApiError(501, 'not_implemented'));
 		await user().click(screen.getByRole('button', { name: 'Speichern' }));
-		expect(await screen.findByTestId('storage-error')).toHaveTextContent('STORAGE_SECRET_KEY');
+		expect(await screen.findByTestId('storage-error')).toHaveTextContent('fehlt ein geheimer Schlüssel');
 	});
 
 	it('shows a 403 hint to non-admins without calling the storage API', async () => {
@@ -442,6 +445,7 @@ describe('AbsenceAttachments', () => {
 		await u.click(within(row).getByRole('button', { name: 'Krankmeldung.pdf herunterladen' }));
 		await waitFor(() => expect(names).toEqual(['Krankmeldung.pdf']));
 		await u.click(within(row).getByRole('button', { name: 'Krankmeldung.pdf entfernen' }));
+		await confirmDialog();
 		await waitFor(() => expect(screen.queryByTestId('attachment')).toBeNull());
 		expect(await api.listAbsenceAttachments(id)).toEqual([]);
 	});

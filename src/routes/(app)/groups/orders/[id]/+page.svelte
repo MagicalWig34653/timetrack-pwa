@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -167,9 +169,9 @@
 {#if notFound}
 	<Alert variant="warning" data-testid="not-found">{t('groups.owner_not_found')} <a href="/groups" class="underline">{t('groups.back_to_list')}</a></Alert>
 {:else if loadError}
-	<Alert variant="destructive">{loadError}</Alert>
+	<LoadError message={loadError} />
 {:else if !order}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else}
 	<div class="flex flex-col gap-5">
 		{#if notice}<Alert variant="success" data-testid="notice">{notice}</Alert>{/if}

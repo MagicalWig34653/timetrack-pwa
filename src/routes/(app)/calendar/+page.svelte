@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { MenuEntry } from '#lib/a11y/context-menu.svelte.js';
@@ -578,11 +580,11 @@
 	<PageHeader compact title={t('calendar.title')} description={t('calendar.description')} />
 
 	{#if load.status === 'loading'}
-		<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+		<Skeleton />
 	{:else if load.status === 'unavailable'}
 		<Unavailable />
 	{:else if load.status === 'error'}
-		<Alert variant="destructive">{load.message}</Alert>
+		<LoadError message={load.message} />
 	{:else}
 		<div class="fit:grid fit:min-h-0 fit:flex-1 fit:gap-5 {panelOpen ? 'fit:grid-cols-[minmax(0,1fr)_19rem]' : 'fit:grid-cols-[minmax(0,1fr)]'}" data-testid="calendar-layout">
 			<div class="flex min-w-0 flex-col gap-3 fit:min-h-0">

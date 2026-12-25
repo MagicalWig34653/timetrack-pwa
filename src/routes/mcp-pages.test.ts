@@ -278,11 +278,11 @@ describe('connections page', () => {
 });
 
 describe('help page', () => {
-	it('shows the computed MCP URL, the Bearer header example and the untested disclaimer', () => {
+	it('shows the computed MCP URL, the Bearer header example and the client wording note', () => {
 		render(McpHelpPage);
 		expect(screen.getByTestId('mcp-url')).toHaveTextContent(`${location.origin}/mcp`);
 		expect(screen.getByTestId('token-header')).toHaveTextContent('Authorization: Bearer <Token>');
-		expect(screen.getByTestId('untested')).toHaveTextContent('noch nicht ausprobiert');
+		expect(screen.getByTestId('untested')).toHaveTextContent('Bezeichnungen können abweichen');
 		expect(screen.getByRole('heading', { name: 'ChatGPT' })).toBeInTheDocument();
 		expect(screen.getByRole('heading', { name: 'Claude' })).toBeInTheDocument();
 	});
