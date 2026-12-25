@@ -167,6 +167,7 @@ test('enabling in the UI with granted permission registers the (fake) browser su
 	await expect(row).toContainText('dieses Gerät');
 	await expect(row).toContainText('push.nx-e2e.timetrack-test.net');
 	await page.getByRole('button', { name: 'Push auf diesem Gerät deaktivieren' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByText('Push wurde deaktiviert.')).toBeVisible();
 	expect((await api(page, 'GET', '/api/v1/me/push-subscriptions')).body).toHaveLength(0);
 });
