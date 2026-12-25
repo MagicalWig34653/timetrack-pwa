@@ -64,6 +64,7 @@ test('mark all read, delete, unread filter and load more', async ({ browser }) =
 	await expect(page.getByRole('button', { name: 'Weitere laden' })).toHaveCount(0);
 
 	await items.first().getByRole('button', { name: /^Löschen:/ }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(items).toHaveCount(27);
 
 	await page.getByRole('button', { name: 'Alle als gelesen' }).click();

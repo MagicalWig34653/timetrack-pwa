@@ -587,12 +587,12 @@ test('revoking a share takes effect immediately for the recipient', async () => 
 
 test('entries can be deleted: absences from the list, plan day, custom day', async () => {
 	const { page } = alice;
-	page.once('dialog', (d) => void d.accept());
 	await page.goto('/absences');
 	await goToYear(page, 'absences-year', 2026);
 	const rows = page.getByTestId('absence-row');
 	const before = await rows.count();
 	await rows.filter({ hasText: '06.07.' }).getByRole('button', { name: 'Löschen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('absence-row')).toHaveCount(before - 1);
 	expect((await api(page, 'GET', `/api/v1/absences/${ids.sick}`)).status).toBe(404);
 	expect((await api(page, 'DELETE', `/api/v1/absences/${ids.half}`)).status).toBe(204);

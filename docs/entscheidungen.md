@@ -70,3 +70,8 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** `static/THIRD-PARTY-NOTICES.txt` steht in `.gitignore`; `build`, `dev`, `dev:mock` und `prepare` erzeugen sie. Das Backend-Image baut mit `npm ci && npm run build` und liefert sie weiter aus (Test `e2e-pwa/license-notices.spec.ts`).
 - **Grund:** Jede Versionsanhebung machte die CI rot, bis jemand die eingecheckte Datei von Hand neu erzeugte.
+
+## 25.12.2026: Eine Rückfrage, ein Fehlerblock, eine Ladeform (HIG B1, H1–H6, Karte 7DC6C5E0)
+
+- **Entscheidung:** Löschen, Widerrufen und Abschalten fragen über `confirmAction` (`src/lib/confirm.svelte.ts`) mit einem Knopf, der die Tat nennt; kein `window.confirm` dafür. Ladefehler zeigen `LoadError` („Erneut versuchen“ lädt die Seite neu, ohne Neustart der App), Ladezeiten `Skeleton`; vor dem Start der App steht eine Platzhalterform (`static/boot.css`, weil die CSP des Backends keine Inline-Skripte erlaubt). Leere-Meldungen nur nach erfolgreichem Laden. Der Handy-Monat im Kalender nennt Einträge mit Kurzwort statt Farbpunkt.
+- **Grund:** HIG-Prüfung: ein Blocker und sechs hohe Befunde. Ein gemeinsamer Weg je Zweck statt Einzellösungen je Seite; Rückfrage statt Rückgängig, weil die Schnittstelle gelöschte Einträge nicht wiederherstellt.

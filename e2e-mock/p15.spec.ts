@@ -23,8 +23,8 @@ test('account adjustment history supports confirmed deletion', async ({ browser 
 	await page.getByLabel('Grund').last().fill('Testkorrektur');
 	await page.getByRole('button', { name: 'Korrektur speichern' }).click();
 	await expect(page.getByTestId('adjustment-row')).toHaveCount(2);
-	page.once('dialog', (dialog) => dialog.accept());
 	await page.getByTestId('adjustment-row').filter({ hasText: 'Testkorrektur' }).getByRole('button', { name: 'Löschen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('adjustment-row')).toHaveCount(1);
 	await context.close();
 });
