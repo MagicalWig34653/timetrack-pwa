@@ -99,8 +99,9 @@ test('H5: the phone month names each entry in words and nothing is cut off', asy
 	const marks = page.getByTestId('phone-month').locator('[data-dot]');
 	await expect(marks.first()).toBeVisible();
 	for (const mark of await marks.all()) {
-		await expect(mark).toHaveText(/\S/);
-		expect(await mark.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), await mark.innerText()).toBe(true);
+		await expect(mark).toHaveAttribute('data-word', /\S/);
+		expect(await mark.evaluate((el) => getComputedStyle(el, '::after').content)).toBe(`"${await mark.getAttribute('data-word')}"`);
+		expect(await mark.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), (await mark.getAttribute('data-word')) ?? '').toBe(true);
 	}
 	await context.close();
 });

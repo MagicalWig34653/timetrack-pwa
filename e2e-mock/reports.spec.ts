@@ -246,6 +246,7 @@ test('sources: text note and file upload, download and removal', async ({ browse
 	await page.reload();
 	await expect(page.getByTestId('sources').getByTestId('source')).toHaveCount(2);
 	await page.getByTestId('sources').getByRole('button', { name: 'Quelle „skript.pdf“ entfernen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('sources').getByTestId('source')).toHaveCount(1);
 	await context.close();
 });

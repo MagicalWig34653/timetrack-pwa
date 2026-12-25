@@ -497,6 +497,7 @@ test('sources: note and file upload (database backend), download returns the byt
 
 	// removal: the backend keeps the file on DELETE /sources/{id}; the PWA deletes it once afterwards (no orphan, no double delete)
 	await page.getByTestId('sources').getByRole('button', { name: 'Quelle „skript.pdf“ entfernen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('sources').getByTestId('source')).toHaveCount(1);
 	expect((await apiDownload(page, `/api/v1/files/${ids.file}`)).status).toBe(404);
 	expect((await api(page, 'DELETE', `/api/v1/files/${ids.file}`)).status).toBe(404);

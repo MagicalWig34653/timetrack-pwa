@@ -408,6 +408,7 @@ test('plan entries: set, change, remove (calendar UI) and a place reference', as
 
 	await page.getByRole('button', { name: 'Planung ändern' }).click();
 	await page.getByRole('button', { name: 'Planung entfernen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(cell.locator('[data-chip="plan"]')).toHaveCount(0);
 	plan = (await api(page, 'GET', `/api/v1/plan/days?from=${PLAN_DAY}&to=${PLAN_DAY}`)).body;
 	expect(plan).toEqual([]);

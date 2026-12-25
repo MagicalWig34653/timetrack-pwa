@@ -85,7 +85,8 @@ test('timer start on today works on a vacation day and shows the hint', async ({
 		await expect(start).toBeEnabled();
 		await start.click();
 		await expect(page.getByRole('button', { name: 'Stopp' })).toBeVisible();
-		await expect(page.getByTestId('day-off-booking')).toHaveText(HINT);
+		// on a public holiday the holiday names the day instead of the vacation
+		await expect(page.getByTestId('day-off-booking')).toHaveText(new RegExp(HINT.replace('Urlaubstag', '(Urlaubstag|Feiertag)')));
 		await page.getByRole('button', { name: 'Stopp' }).click();
 		await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
 		// clean up: cancel today's booking so later specs see an untouched today

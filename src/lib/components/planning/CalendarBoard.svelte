@@ -354,14 +354,15 @@
 							use:contextmenu={(target) => menuFor(date, target)}
 						>
 							<span class="text-sm tabular-nums {date === today ? 'inline-flex size-6 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground' : isOtherMonth(date) ? 'font-normal text-muted-foreground' : 'font-medium'}">{Number(date.slice(8))}</span>
-							<!-- a word per mark, not only a colour; dashed = planned or half -->
+							<!-- a word per mark, not only a colour; dashed = planned or half. The words are generated content: the cell's
+							     accessible name already lists everything, and voice control must still match the date alone (WCAG 2.5.3) -->
 							<span class="flex w-full flex-col items-stretch gap-px text-[11px] leading-[13px]" aria-hidden="true">
 								{#each marks.slice(0, 2) as dot, index (index)}
-									<span class="truncate rounded-[3px] border {MARK_CLASSES[dot.color]} {dot.hollow ? 'border-dashed border-current' : 'border-transparent'}" data-dot={dot.kind}>{t(`cal.mark.${dot.color}`)}</span>
+									<span class="truncate rounded-[3px] border after:content-[attr(data-word)] {MARK_CLASSES[dot.color]} {dot.hollow ? 'border-dashed border-current' : 'border-transparent'}" data-dot={dot.kind} data-word={t(`cal.mark.${dot.color}`)}></span>
 								{/each}
-								{#if marks.length > 2}<span class="text-muted-foreground">+{marks.length - 2}</span>{/if}
+								{#if marks.length > 2}<span class="text-muted-foreground after:content-[attr(data-word)]" data-word="+{marks.length - 2}"></span>{/if}
 							</span>
-							{#if dots.some((d) => d.kind === 'worked')}<span class="absolute top-0.5 right-1 text-[11px] leading-none text-muted-foreground" aria-hidden="true" data-dot="worked">✓</span>{/if}
+							{#if dots.some((d) => d.kind === 'worked')}<span class="absolute top-0.5 right-1 text-[11px] leading-none text-muted-foreground after:content-[attr(data-word)]" aria-hidden="true" data-dot="worked" data-word="✓"></span>{/if}
 						</button>
 					</div>
 				{/each}
