@@ -1,0 +1,25 @@
+# Throwaway: acceptance pictures of the merged state. The branch is deleted afterwards.
+name: tmp acceptance pictures
+on:
+  push:
+    branches: [tmp/hig-after]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p /tmp/shots && VITE_MOCK=1 npm run build && SHOT_SCHEMES=light,dark npx playwright test -c playwright.mock.config.ts zz-shots
+      - uses: actions/upload-artifact@v7
+        with:
+          name: review-pictures
+          path: /tmp/shots
+          retention-days: 1
