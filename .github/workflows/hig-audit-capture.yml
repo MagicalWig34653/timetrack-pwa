@@ -1,0 +1,27 @@
+# Temporary: evidence capture for the HIG audit on the audit branch only. Removed once the pictures are downloaded.
+name: HIG audit capture
+on:
+  push:
+    branches: [brain/hig-audit-timetrack]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: VITE_MOCK=1 npm run build
+      - run: HIG_OUT="$PWD/hig-shots" npx playwright test -c docs/hig-audit/playwright.config.ts interact
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hig-interact
+          path: hig-shots
+          retention-days: 1
