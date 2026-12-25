@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { confirmDialog } from '#lib/test-confirm.js';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -319,6 +320,7 @@ describe('reports page', () => {
 		expect(await panel.findByTestId('sources-error')).toHaveTextContent('Dieser Dateityp ist nicht erlaubt');
 
 		await u.click(panel.getByRole('button', { name: 'Quelle „skript.txt“ entfernen' }));
+		await confirmDialog();
 		await waitFor(() => expect(panel.getAllByTestId('source')).toHaveLength(1));
 		expect(mock.calls.some((c) => c.method === 'DELETE' && c.path.includes('/files/'))).toBe(true);
 	});

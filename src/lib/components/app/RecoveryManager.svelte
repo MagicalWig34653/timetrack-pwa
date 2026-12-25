@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { onMount } from 'svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { RecoveryStatus } from '#lib/api/types.js';
@@ -68,11 +71,13 @@
 			confirmRegenerate = false;
 		});
 
-	const disableCodes = () =>
-		run(async () => {
+	const disableCodes = async () => {
+		if (!(await confirmAction({ title: t('ask.recovery_codes.title'), text: t('ask.recovery_codes.text'), confirmLabel: t('ask.recovery_codes.action') }))) return;
+		await run(async () => {
 			await api.disableRecoveryCodes();
 			freshCodes = null;
 		}, t('recovery.codes.disabled'));
+	};
 
 	function savePassword(event: Event) {
 		event.preventDefault();
@@ -86,8 +91,10 @@
 		}, t('recovery.password.saved'));
 	}
 
-	const removePassword = () =>
-		run(() => api.removeFallbackPassword(), t('recovery.password.removed'));
+	const removePassword = async () => {
+		if (!(await confirmAction({ title: t('ask.password.title'), text: t('ask.password.text'), confirmLabel: t('ask.password.action') }))) return;
+		await run(() => api.removeFallbackPassword(), t('recovery.password.removed'));
+	};
 
 	// The account e-mail is the recovery address (contract 0.36.0): no address input here. 204 = active at once, 202 = code entry.
 	function startEmail(event: Event) {
@@ -110,14 +117,17 @@
 		}, t('recovery.email.verified'));
 	}
 
-	const disableEmail = () => run(() => api.disableEmailRecovery(), t('recovery.email.disabled'));
+	const disableEmail = async () => {
+		if (!(await confirmAction({ title: t('ask.email_recovery.title'), text: t('ask.email_recovery.text'), confirmLabel: t('ask.email_recovery.action') }))) return;
+		await run(() => api.disableEmailRecovery(), t('recovery.email.disabled'));
+	};
 
 	const accountEmail = $derived(status?.email.accountEmail ?? null);
 	const codesText = $derived(freshCodes?.join('\n') ?? '');
 </script>
 
 {#if loading}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
 {:else if status}
 	{#if error}<Alert variant="destructive" class="mb-4">{error}</Alert>{/if}
 	{#if notice}<Alert variant="success" class="mb-4">{notice}</Alert>{/if}
@@ -285,5 +295,5 @@
 		</Card>
 	</div>
 {:else if error}
-	<Alert variant="destructive">{error}</Alert>
+	<LoadError message={error} />
 {/if}

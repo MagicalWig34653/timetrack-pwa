@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import type { AccountAdjustmentPage, TimeAccount } from '#lib/api/types.js';
 	import Field from '#lib/components/app/Field.svelte';
@@ -57,7 +60,8 @@
 	}
 
 	async function deleteAdjustment(id: string) {
-		if (pending || !window.confirm(t('account_time.delete_confirm'))) return;
+		if (pending) return;
+		if (!(await confirmAction({ title: t('ask.adjustment.title'), text: t('ask.adjustment.text'), confirmLabel: t('ask.adjustment.action') }))) return;
 		pending = true;
 		listError = '';
 		try {
@@ -123,11 +127,11 @@
 <PageHeader title={t('account_time.title')} description={t('account_time.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else if account}
 	<div class="flex flex-col gap-4">
 		{#if notice}<Alert variant="success">{notice}</Alert>{/if}

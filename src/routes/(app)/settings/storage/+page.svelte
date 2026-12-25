@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import Field from '#lib/components/app/Field.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -79,13 +81,13 @@
 <PageHeader title={t('storage.title')} description={t('storage.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
 {:else if forbidden}
 	<Alert variant="warning" data-testid="storage-forbidden">{t('storage.forbidden')}</Alert>
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<form class="flex flex-col gap-6" onsubmit={save} novalidate>
 		<Alert variant="warning" data-testid="storage-only-new">{t('storage.only_new')}</Alert>

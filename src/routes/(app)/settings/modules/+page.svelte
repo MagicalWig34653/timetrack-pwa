@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import { MODULE_KEYS, type ModuleKey, type ModuleStatus } from '#lib/api/types.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -55,7 +57,9 @@
 <PageHeader title={t('modules.title')} description={t('modules.description')} />
 
 {#if loading}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
+{:else if !rows && moduleStore.failed}
+	<LoadError message={t('modules.load_failed')} />
 {:else if !rows}
 	<Alert variant="warning" data-testid="modules-unavailable">{t('modules.unavailable')}</Alert>
 {:else}

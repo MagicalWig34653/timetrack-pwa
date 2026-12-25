@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { ApiToken, ApiTokenCreated, McpScope } from '#lib/api/types.js';
@@ -103,11 +105,11 @@
 <PageHeader title={t('tokens.title')} description={t('tokens.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-4">
 		{#if notice}<Alert variant="success">{notice}</Alert>{/if}

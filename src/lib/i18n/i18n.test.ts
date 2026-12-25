@@ -20,7 +20,7 @@ function sourceFiles(dir: string): string[] {
 const COMPOSED_KEYS = [
 	'absence.document.*', 'absence.kind.*', 'absence.recorded_hint_*', 'absence.status.*', 'absences.attachment.*', 'absences.sort.*',
 	'account_time.kind.*', 'accounts.role.*', 'accounts.state.*', 'apns.probe.*', 'apnsdev.env.*', 'apnsdev.platform.*',
-	'appearance.glow_desc_*', 'automation.*', 'automation_hint.*', 'calendar.state.*', 'company.treatment.*', 'conflict.*',
+	'appearance.glow_desc_*', 'automation.*', 'automation_hint.*', 'cal.mark.*', 'calendar.state.*', 'company.treatment.*', 'conflict.*',
 	'day.mark_source_*', 'day.off_booking_*', 'error.*', 'export.error_*', 'export.format_*', 'feeds.part.*', 'feeds.part_text.*',
 	'hint.*', 'import.conflict_type.*', 'import.error.*', 'import.issue.*', 'import.step.*', 'invitations.status.*', 'kind.*',
 	'legal.profile.*', 'legal.warning.*', 'mail.step.*', 'mark.*', 'module.*.desc', 'module.*.name', 'notif_settings.*_desc',

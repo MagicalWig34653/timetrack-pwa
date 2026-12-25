@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { LegalProfile, WorkModel, WorkModelPreview } from '#lib/api/types.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -212,11 +214,11 @@
 <PageHeader title={t('work_model.title')} description={t('work_model.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-4">
 		<Alert data-testid="history-note">{t('work_model.history_note')}</Alert>

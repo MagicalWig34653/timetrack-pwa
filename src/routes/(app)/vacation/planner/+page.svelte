@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import type { Absence, VacationSuggestions } from '#lib/api/types.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -200,7 +201,7 @@
 			<Button variant="outline" size="sm" onclick={() => fetchSuggestions(applied ?? filters)}>{t('planner.retry')}</Button>
 		</Alert>
 	{:else if load.status === 'loading' && !data}
-		<p class="text-sm text-muted-foreground" data-testid="planner-loading">{t('planner.loading')}</p>
+		<Skeleton label={t('planner.loading')} testid="planner-loading" />
 	{:else if data}
 		<div class="flex flex-col gap-3" aria-busy={load.status === 'loading'}>
 			<div class="flex flex-wrap items-center justify-between gap-2">

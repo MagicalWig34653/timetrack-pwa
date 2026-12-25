@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import type { LearningField } from '#lib/api/types.js';
 	import Field from '#lib/components/app/Field.svelte';
@@ -99,11 +101,11 @@
 <PageHeader title={t('learning.title')} description={t('learning.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Alert variant="warning" data-testid="learning-unavailable">{t('learning.unavailable')}</Alert>
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-4">
 		<Alert data-testid="learning-note">{t('learning.note_old')}</Alert>

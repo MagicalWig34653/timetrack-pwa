@@ -152,7 +152,7 @@ test('help page: computed MCP URL with copy, header example, untested notice', a
 	await page.getByRole('button', { name: 'Adresse kopieren' }).click();
 	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${origin}/mcp`);
 	await expect(page.getByTestId('token-header')).toHaveText('Authorization: Bearer <Token>');
-	await expect(page.getByTestId('untested')).toContainText('noch nicht ausprobiert');
+	await expect(page.getByTestId('untested')).toContainText('Bezeichnungen können abweichen');
 	await expect(page.getByRole('heading', { name: 'ChatGPT' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Claude', exact: true })).toBeVisible();
 	await context.close();

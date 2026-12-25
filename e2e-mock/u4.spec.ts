@@ -101,6 +101,7 @@ test('recovery by e-mail uses the account e-mail: no address input, profile link
 	await page.getByTestId('recovery-email-enable').click();
 	await expect(page.getByText('E-Mail-Wiederherstellung ist aktiv.')).toBeVisible();
 	await page.getByRole('button', { name: 'Deaktivieren' }).last().click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	// without an account e-mail the user is sent to the profile
 	await page.request.delete('/api/v1/me/profile/email', { headers });
 	await page.goto('/settings/recovery');

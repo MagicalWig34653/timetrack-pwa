@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api } from '#lib/api/client.js';
@@ -168,9 +170,9 @@
 		<WeekNavigator current={shown} {today} onselect={select} />
 
 		{#if load.status === 'loading'}
-			<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+			<Skeleton />
 		{:else if load.status === 'error'}
-			<Alert variant="destructive">{load.message}</Alert>
+			<LoadError message={load.message} />
 		{:else if week}
 			{#if actionError}<Alert variant="destructive" data-testid="reports-error">{actionError}</Alert>{/if}
 

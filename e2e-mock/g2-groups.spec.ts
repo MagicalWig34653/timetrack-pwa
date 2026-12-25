@@ -250,6 +250,7 @@ test('order round: owner sets up a catalog, visitors add, take over and export',
 	await expect(ben.page.getByTestId('order-line')).toContainText('6×');
 	await expect(ben.page.getByTestId('order-entry').filter({ hasText: 'Anna' }).getByRole('button')).toHaveCount(0);
 	await ben.page.getByTestId('order-entry').filter({ hasText: 'Ben' }).getByRole('button', { name: /löschen/ }).click();
+	await ben.page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(ben.page.getByTestId('order-line')).toContainText('2×');
 	await ben.context.close();
 	await anna.context.close();

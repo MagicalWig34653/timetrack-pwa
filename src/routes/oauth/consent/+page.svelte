@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { api, ApiError } from '#lib/api/client.js';
@@ -84,11 +86,11 @@
 	}
 </script>
 
-<AuthShell title={view === 'expired' ? t('consent.expired_title') : view === 'decided' ? t('consent.decided_title') : t('consent.title')}>
+<AuthShell title={view === 'expired' ? t('consent.expired_title') : view === 'decided' ? t('consent.decided_title') : view === 'error' ? t('consent.error_title') : t('consent.title')}>
 	{#if view === 'disabled'}
 		<ModuleDisabled module="mcp" />
 	{:else if view === 'loading'}
-		<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+		<Skeleton />
 	{:else if view === 'missing'}
 		<Alert variant="destructive">{t('consent.missing_request')}</Alert>
 	{:else if view === 'expired'}
@@ -98,7 +100,7 @@
 		<Alert variant="default">{t('consent.decided_body')}</Alert>
 		<Button variant="outline" href="/">{t('consent.to_app')}</Button>
 	{:else if view === 'error'}
-		<Alert variant="destructive">{error}</Alert>
+		<LoadError message={error} onretry={() => location.reload()} />
 	{:else if view === 'redirecting'}
 		<p class="text-sm text-muted-foreground" role="status">{t('consent.redirecting')}</p>
 	{:else if request}
