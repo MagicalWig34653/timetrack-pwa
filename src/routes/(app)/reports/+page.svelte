@@ -227,8 +227,11 @@
 					{#if week.trackedWorkSeconds !== undefined && tracked}
 						<div class="rounded-md border bg-muted/40 p-3 text-sm" data-testid="tracked-hint">
 							<p class="font-medium">
-								{t('reports.tracked', { duration: formatDuration(week.trackedWorkSeconds) })}{' '}·
-								{t(TRACKED_TEXT[tracked.relation], { duration: formatDuration(tracked.seconds) })}
+								{t('reports.tracked', { duration: formatDuration(week.trackedWorkSeconds) })}
+								<!-- nothing to compare in a week without any time -->
+								{#if week.totalSeconds > 0 || week.trackedWorkSeconds > 0}
+									<span class="max-sm:block"><span class="max-sm:hidden" data-testid="tracked-separator">·{' '}</span>{t(TRACKED_TEXT[tracked.relation], { duration: formatDuration(tracked.seconds) })}</span>
+								{/if}
 							</p>
 							<p class="text-xs text-muted-foreground">{t('reports.tracked_note')}</p>
 						</div>
@@ -318,7 +321,10 @@
 
 				{#if foldWeekend}
 					<section class="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-3" aria-labelledby="weekend-heading" data-testid="weekend-empty">
-						<h3 id="weekend-heading" class="min-w-0 flex-1 text-sm font-semibold">{t('reports.weekend.empty')}</h3>
+						<div class="min-w-0 flex-1">
+							<h3 id="weekend-heading" class="text-sm font-semibold">{t('reports.weekend.empty')}</h3>
+							<p class="text-xs tabular-nums text-muted-foreground">{t('reports.weekend.dates', { saturday: formatDateNumeric(weekend[0]).slice(0, 6), sunday: formatDateNumeric(weekend[1]).slice(0, 6) })}</p>
+						</div>
 						{#each weekend as date, index (date)}
 							{@const day = t(index === 0 ? 'reports.weekend.saturday' : 'reports.weekend.sunday')}
 							<div data-testid="day" data-date={date} aria-current={date === todayDate ? 'date' : undefined}>

@@ -238,6 +238,26 @@ describe('reports page', () => {
 		expect(within(day('2026-10-18')).getByTestId('entry-form')).toBeInTheDocument();
 	});
 
+	it('names the dates in the folded weekend row', async () => {
+		await openReports();
+		expect(screen.getByTestId('weekend-empty')).toHaveTextContent('17.10. und 18.10.');
+	});
+
+	it('compares nothing when neither the report nor the time tracking has time', async () => {
+		const u = user();
+		await openReports();
+		// a week far ahead: no entries, nothing tracked
+		await u.clear(screen.getByTestId('week-year'));
+		await u.type(screen.getByTestId('week-year'), '2033');
+		await u.clear(screen.getByTestId('week-number'));
+		await u.type(screen.getByTestId('week-number'), '40{Enter}');
+		await waitFor(() => expect(screen.getByTestId('week-range')).toHaveTextContent('03.10.2033'));
+		const hint = await screen.findByTestId('tracked-hint');
+		expect(hint).toHaveTextContent('Arbeitszeit laut Zeiterfassung: 0:00 h');
+		expect(hint).not.toHaveTextContent('als im Bericht');
+		expect(hint).not.toHaveTextContent('genauso viel');
+	});
+
 	it('shows both weekend days in full once one of them has an entry', async () => {
 		await api.createReportEntry({ date: '2026-10-17', learningField: 'Betrieb', durationSeconds: 3600 });
 		await openReports();
