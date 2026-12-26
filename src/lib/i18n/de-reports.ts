@@ -42,6 +42,7 @@ export const deReports = {
 	'reports.day.add_label': 'Eintrag hinzufügen für {date}',
 	'reports.day.empty': 'Keine Einträge',
 	'reports.weekend.empty': 'Sa/So: keine Einträge',
+	'reports.weekend.dates': '{saturday} und {sunday}',
 	'reports.weekend.saturday': 'Sa',
 	'reports.weekend.sunday': 'So',
 	// starts with the visible word, so voice control finds the button by what it shows

@@ -69,10 +69,26 @@ test('full week on a desktop: one line per entry, empty weekend in one row, one 
 	await context.close();
 });
 
+test('full week on a tablet: one line per entry even with long names, no sideways scrolling', async ({ browser }) => {
+	const { page, context } = await loginAsAdmin(browser, { viewport: { width: 820, height: 1180 } });
+	await fillWeek(page);
+	for (const entry of await page.getByTestId('entry').all()) {
+		const time = await box(entry.getByTestId('entry-duration-shown'));
+		const edit = await box(entry.getByRole('button', { name: /bearbeiten$/ }));
+		expect(Math.abs(edit.y + edit.height / 2 - (time.y + time.height / 2))).toBeLessThan(6);
+		expect(time.height).toBeLessThan(26);
+	}
+	const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+	expect(overflow, 'horizontal page scroll').toBe(false);
+	await context.close();
+});
+
 test('full week on a phone: times never break, 44 px tap targets, short names share the line with time and buttons', async ({ browser }) => {
 	const { page, context } = await loginAsAdmin(browser, { viewport: { width: 390, height: 844 } });
 	await fillWeek(page);
 
+	// the comparison starts on its own line, so no separator dot is left hanging at a line end
+	await expect(page.getByTestId('tracked-separator')).toBeHidden();
 	for (const time of await page.getByTestId('by-field-duration').all()) expect((await box(time)).height).toBeLessThan(26);
 	for (const time of await page.getByTestId('entry-duration-shown').all()) expect((await box(time)).height).toBeLessThan(26);
 	const entry = day(page, '2033-07-26').getByTestId('entry').first();
@@ -97,7 +113,7 @@ test('full week on a phone: times never break, 44 px tap targets, short names sh
 const dir = process.env.SCREENSHOT_DIR;
 test.describe('report layout screenshots', () => {
 	test.skip(!dir, 'set SCREENSHOT_DIR to capture screenshots');
-	for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 900 }]] as const) {
+	for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['tablet', { width: 820, height: 1180 }], ['desktop', { width: 1280, height: 900 }]] as const) {
 		for (const scheme of ['light', 'dark'] as const) {
 			test(`${name} ${scheme}`, async ({ browser }) => {
 				const { page, context } = await loginAsAdmin(browser, { viewport, colorScheme: scheme });
