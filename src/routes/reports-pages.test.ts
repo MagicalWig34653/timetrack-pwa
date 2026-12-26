@@ -233,7 +233,7 @@ describe('reports page', () => {
 		expect(weekend).toHaveTextContent('Sa/So: keine Einträge');
 		expect(within(weekend).getAllByTestId('day').map((d) => d.dataset.date)).toEqual(['2026-10-17', '2026-10-18']);
 		expect(within(weekend).queryByText('Keine Einträge')).toBeNull();
-		await u.click(within(day('2026-10-18')).getByRole('button', { name: 'Eintrag hinzufügen für Sonntag, 18.10.2026' }));
+		await u.click(within(day('2026-10-18')).getByRole('button', { name: 'So: Eintrag hinzufügen für Sonntag, 18.10.2026' }));
 		expect(screen.queryByTestId('weekend-empty')).toBeNull();
 		expect(within(day('2026-10-18')).getByTestId('entry-form')).toBeInTheDocument();
 	});

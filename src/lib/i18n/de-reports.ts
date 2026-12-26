@@ -44,6 +44,8 @@ export const deReports = {
 	'reports.weekend.empty': 'Sa/So: keine Einträge',
 	'reports.weekend.saturday': 'Sa',
 	'reports.weekend.sunday': 'So',
+	// starts with the visible word, so voice control finds the button by what it shows
+	'reports.weekend.add_label': '{day}: Eintrag hinzufügen für {date}',
 	'reports.day.total': 'Summe {duration} h',
 	'reports.entry.draft_badge': 'KI-Entwurf',
 	'reports.entry.edit': 'Bearbeiten',

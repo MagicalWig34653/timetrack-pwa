@@ -320,9 +320,10 @@
 					<section class="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-3" aria-labelledby="weekend-heading" data-testid="weekend-empty">
 						<h3 id="weekend-heading" class="min-w-0 flex-1 text-sm font-semibold">{t('reports.weekend.empty')}</h3>
 						{#each weekend as date, index (date)}
+							{@const day = t(index === 0 ? 'reports.weekend.saturday' : 'reports.weekend.sunday')}
 							<div data-testid="day" data-date={date} aria-current={date === todayDate ? 'date' : undefined}>
-								<Button type="button" variant="outline" size="sm" class={TOUCH} aria-label={t('reports.day.add_label', { date: formatDateLong(date) })} onclick={() => startAdding(date)} data-testid="add-entry">
-									<PlusIcon />{t(index === 0 ? 'reports.weekend.saturday' : 'reports.weekend.sunday')}
+								<Button type="button" variant="outline" size="sm" class={TOUCH} aria-label={t('reports.weekend.add_label', { day, date: formatDateLong(date) })} onclick={() => startAdding(date)} data-testid="add-entry">
+									<PlusIcon />{day}
 								</Button>
 							</div>
 						{/each}
