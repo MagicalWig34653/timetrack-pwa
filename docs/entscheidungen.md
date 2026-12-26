@@ -2,6 +2,11 @@
 
 Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `docs/decisions/` (kanonisch); hier nur, was die PWA allein betrifft.
 
+## 18.12.2026: Volle Berichtsheft-Woche kompakter, Wochenkopf entwirren (Karten C49851C6, D5A01908; gebaut 26.12.)
+
+- **Entscheidung:** Gebaut sind „1 und 2“ aus dem Kurzblick: beschriftete Knöpfe neben der Zeit, leeres Wochenende in einer Zeile („+ Sa“, „+ So“ klappt beide Tage auf), kein zweites „Entwurf“, der Unterschied zur Zeiterfassung steht dabei („6:40 h weniger/mehr als im Bericht“), Lernfelder nach Zeit sortiert mit Balken (relativ zum größten). Am Handy sehen die Knöpfe 32 px hoch aus und haben 44 px Tippfläche, sonst wäre die Woche kaum kürzer. Jahr/KW-Felder und „Quellen“ bleiben offen sichtbar. Die Zeit „5:00 h“ bricht nicht mehr um (Karte 167E0AE0).
+- **Grund:** Antwort auf Frage 367C5006: Eine volle Woche ist sehr lang und der Wochenkopf unklar.
+
 ## 22.12.2026: Kalender und Urlaub leichter lesbar (Karte 63C682F2)
 
 - **Entscheidung:** Am Rechner bekommt die Tagesspalte erst Platz, wenn ein Tag gewählt ist (ersetzt „Spalte immer reserviert“ aus U1). Sie öffnet 300 ms nach dem Klick, damit ein Doppelklick denselben Tag trifft. Der zweite Hinweis unter dem Raster entfällt, die Einleitung ist überall „Wähle einen Tag, um etwas einzutragen.“. Auf der Urlaubsseite entfallen die Links „Abwesenheiten“ und „Kalender“ (beides steht im Menü).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { durationInputValue, parseReportDuration } from './duration';
+import { compareWithTracked, durationInputValue, parseReportDuration } from './duration';
 import { formatWeekText, singleLine } from './text';
 import { isoWeekOf, isoWeeksInYear, isValidIsoWeek, shiftWeek, weekDates, weekStartDate } from './weeks';
 
@@ -39,6 +39,15 @@ describe('parseReportDuration', () => {
 		expect(durationInputValue(0)).toBe('');
 		expect(durationInputValue(undefined)).toBe('');
 		expect(parseReportDuration(durationInputValue(27720))?.seconds).toBe(27720);
+	});
+});
+
+describe('compareWithTracked', () => {
+	it('says how the time tracking differs from the report, in whole minutes', () => {
+		expect(compareWithTracked(108_000, 84_000)).toEqual({ relation: 'less', seconds: 24_000 });
+		expect(compareWithTracked(3600, 5400)).toEqual({ relation: 'more', seconds: 1800 });
+		// both are shown truncated to minutes, so 59 seconds are no difference
+		expect(compareWithTracked(3600, 3659)).toEqual({ relation: 'same', seconds: 0 });
 	});
 });
 

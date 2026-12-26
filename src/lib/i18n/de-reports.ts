@@ -32,12 +32,20 @@ export const deReports = {
 	'reports.by_field': 'Zeit je Lernfeld',
 	'reports.by_field_empty': 'Noch keine Einträge in dieser Woche.',
 	'reports.tracked': 'Arbeitszeit laut Zeiterfassung: {duration} h',
+	'reports.tracked_less': '{duration} h weniger als im Bericht',
+	'reports.tracked_more': '{duration} h mehr als im Bericht',
+	'reports.tracked_same': 'genauso viel wie im Bericht',
 	'reports.tracked_note': 'Nur zum Vergleich. Nichts wird automatisch übernommen oder ausgefüllt.',
 
 	// entries
 	'reports.day.add': 'Eintrag hinzufügen',
 	'reports.day.add_label': 'Eintrag hinzufügen für {date}',
 	'reports.day.empty': 'Keine Einträge',
+	'reports.weekend.empty': 'Sa/So: keine Einträge',
+	'reports.weekend.saturday': 'Sa',
+	'reports.weekend.sunday': 'So',
+	// starts with the visible word, so voice control finds the button by what it shows
+	'reports.weekend.add_label': '{day}: Eintrag hinzufügen für {date}',
 	'reports.day.total': 'Summe {duration} h',
 	'reports.entry.draft_badge': 'KI-Entwurf',
 	'reports.entry.edit': 'Bearbeiten',

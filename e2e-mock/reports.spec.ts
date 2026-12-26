@@ -187,13 +187,13 @@ test('week status toggles, persists and does not lock editing', async ({ browser
 	await page.goto(WEEK);
 	await expect(page.getByTestId('status-draft')).toHaveAttribute('aria-pressed', 'true');
 	await page.getByTestId('status-done').click();
-	await expect(page.getByTestId('week-status-badge')).toHaveText('Erledigt');
+	await expect(page.getByTestId('status-done')).toHaveAttribute('aria-pressed', 'true');
 	await page.reload();
 	await expect(page.getByTestId('status-done')).toHaveAttribute('aria-pressed', 'true');
 	await addEntry(page, MONDAY, 'Schule', '0:15');
 	await expect(page.getByTestId('status-done')).toHaveAttribute('aria-pressed', 'true');
 	await page.getByTestId('status-draft').click();
-	await expect(page.getByTestId('week-status-badge')).toHaveText('Entwurf');
+	await expect(page.getByTestId('status-draft')).toHaveAttribute('aria-pressed', 'true');
 	await context.close();
 });
 
