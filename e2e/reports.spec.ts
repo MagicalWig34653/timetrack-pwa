@@ -158,7 +158,7 @@ test('add entries via the UI: h:mm and decimal "1,5"; totals per day, per learni
 	await addEntry(page, WEDNESDAY, 'Betrieb', '0:30');
 	await expect(day(page, MONDAY).getByTestId('entry')).toHaveCount(2);
 	await expect(page.getByTestId('week-total')).toHaveText('4:30 h');
-	await expect(page.getByTestId('by-field-row')).toHaveText([/Netzwerke einrichten\s*1:30 h/, /Betrieb\s*3:00 h/]);
+	await expect(page.getByTestId('by-field-row')).toHaveText([/Betrieb\s*3:00 h/, /Netzwerke einrichten\s*1:30 h/]);
 
 	const week = await weekApi(page);
 	expect(week.status).toBe(200);
@@ -191,7 +191,7 @@ test('renaming a learning field keeps the name snapshot of existing entries', as
 	await expect(page.getByTestId('learning-list')).toContainText('4 · Netze');
 	await page.goto(WEEK_URL);
 	await expect(day(page, MONDAY).getByTestId('entry-learning-field').first()).toHaveText('Netzwerke einrichten');
-	await expect(page.getByTestId('by-field-row').first()).toContainText('Netzwerke einrichten');
+	await expect(page.getByTestId('by-field-row').last()).toContainText('Netzwerke einrichten');
 	const entry = (await weekApi(page)).body.entries.find((e: any) => e.id === ids.entryNet);
 	expect(entry).toMatchObject({ learningFieldId: ids.fieldNet, learningField: 'Netzwerke einrichten', version: 1 });
 
@@ -325,7 +325,7 @@ test('delete an entry asks for confirmation and removes it (API 404 afterwards)'
 	await expect(day(page, MONDAY).getByTestId('entry')).toHaveCount(2);
 	expect((await api(page, 'DELETE', `/api/v1/reports/entries/${doomed}`)).status).toBe(404);
 	await expect(page.getByTestId('week-total')).toHaveText('5:15 h');
-	await expect(page.getByTestId('by-field-row')).toHaveText([/Netzwerke einrichten\s*1:30 h/, /Betrieb\s*3:45 h/]);
+	await expect(page.getByTestId('by-field-row')).toHaveText([/Betrieb\s*3:45 h/, /Netzwerke einrichten\s*1:30 h/]);
 });
 
 test('ISO week navigation: 2026 has a week 53, 2027 only 52 (hint), year boundaries', async () => {
@@ -381,7 +381,7 @@ test('week status toggles, persists, and does not lock editing', async () => {
 	await page.goto(WEEK_URL);
 	await expect(page.getByTestId('status-draft')).toHaveAttribute('aria-pressed', 'true');
 	await page.getByTestId('status-done').click();
-	await expect(page.getByTestId('week-status-badge')).toHaveText('Erledigt');
+	await expect(page.getByTestId('status-done')).toHaveAttribute('aria-pressed', 'true');
 	expect((await weekApi(page)).body.status).toBe('done');
 	await page.reload();
 	await expect(page.getByTestId('status-done')).toHaveAttribute('aria-pressed', 'true');
@@ -392,7 +392,7 @@ test('week status toggles, persists, and does not lock editing', async () => {
 	await page.getByTestId('entry-delete-yes').click();
 	await expect(day(page, MONDAY).getByTestId('entry')).toHaveCount(2);
 	await page.getByTestId('status-draft').click();
-	await expect(page.getByTestId('week-status-badge')).toHaveText('Entwurf');
+	await expect(page.getByTestId('status-draft')).toHaveAttribute('aria-pressed', 'true');
 	expect((await api(page, 'PUT', `/api/v1/reports/weeks/${YEAR}/${WEEK}`, { status: 'archived' })).status).toBe(400);
 	expect((await weekApi(page)).body.status).toBe('draft');
 });

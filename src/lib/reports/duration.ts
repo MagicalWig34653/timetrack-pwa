@@ -39,6 +39,12 @@ function within(parsed: ParsedDuration): ParsedDuration | null {
 	return parsed.seconds <= MAX_ENTRY_SECONDS ? parsed : null;
 }
 
+/** How the time tracking differs from the report, compared in the whole minutes both are shown in. */
+export function compareWithTracked(reportSeconds: number, trackedSeconds: number): { relation: 'less' | 'more' | 'same'; seconds: number } {
+	const difference = (Math.floor(trackedSeconds / 60) - Math.floor(reportSeconds / 60)) * 60;
+	return { relation: difference < 0 ? 'less' : difference > 0 ? 'more' : 'same', seconds: Math.abs(difference) };
+}
+
 /** Initial text for the input when editing: 5400 -> "1:30", 0 -> "". */
 export function durationInputValue(seconds: number | undefined): string {
 	if (!seconds) return '';

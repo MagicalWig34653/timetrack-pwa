@@ -17,13 +17,20 @@
 	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
 	import { copyText } from '#lib/browser.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
+	import { compareWithTracked } from '#lib/reports/duration.js';
 	import { isoWeekOf, isValidIsoWeek, weekDates, type IsoWeek } from '#lib/reports/weeks.js';
 	import { dayBounds, formatDateLong, formatDateNumeric, todayLocal } from '#lib/time/dates.js';
 	import { formatDuration } from '#lib/time/format.js';
 	import { toLoadState, type LoadState } from '#lib/time/load.js';
 	import { zoneStore } from '#lib/time/zone.svelte.js';
 	import ClipboardIcon from '@lucide/svelte/icons/clipboard-copy';
+	import PlusIcon from '@lucide/svelte/icons/plus';
 	import { onMount } from 'svelte';
+
+	const TRACKED_TEXT = { less: 'reports.tracked_less', more: 'reports.tracked_more', same: 'reports.tracked_same' } as const;
+
+	// 32 px to look at, 44 px to tap on a phone
+	const TOUCH = 'relative max-sm:after:absolute max-sm:after:inset-x-0 max-sm:after:-inset-y-2';
 
 	let load = $state<LoadState>({ status: 'loading' });
 	let today = $state<IsoWeek>(isoWeekOf(todayLocal()));
@@ -49,6 +56,18 @@
 		new Map(dates.map((d) => [d, (week?.entries ?? []).filter((e) => e.date === d)]))
 	);
 	const lastField = $derived([...(week?.entries ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1)?.learningField ?? '');
+
+	const byField = $derived([...(week?.byLearningField ?? [])].sort((a, b) => b.seconds - a.seconds));
+	const longestField = $derived(byField[0]?.seconds ?? 0);
+	const tracked = $derived(week?.trackedWorkSeconds === undefined ? null : compareWithTracked(week.totalSeconds, week.trackedWorkSeconds));
+	// an empty weekend takes one row; adding on one of its days opens both in full
+	const weekend = $derived(dates.slice(5));
+	const foldWeekend = $derived(weekend.every((d) => !entriesByDay.get(d)?.length && adding !== d));
+
+	function startAdding(date: string) {
+		adding = date;
+		editingId = null;
+	}
 
 	function say(message: string) {
 		toast = message;
@@ -178,36 +197,39 @@
 
 			<Card>
 				<CardHeader>
-					<div class="flex flex-wrap items-start justify-between gap-2">
-						<div>
-							<CardTitle>{t('reports.total')}</CardTitle>
-							<CardDescription>
-								<span class="text-2xl font-semibold tabular-nums text-foreground" data-testid="week-total">{formatDuration(week.totalSeconds)} h</span>
-							</CardDescription>
-						</div>
-						<Badge variant={week.status === 'done' ? 'default' : 'secondary'} data-testid="week-status-badge">{statusLabel(week.status)}</Badge>
-					</div>
+					<CardTitle>{t('reports.total')}</CardTitle>
+					<CardDescription>
+						<span class="text-2xl font-semibold tabular-nums text-foreground" data-testid="week-total">{formatDuration(week.totalSeconds)} h</span>
+					</CardDescription>
 				</CardHeader>
 				<CardContent class="flex flex-col gap-4">
 					<div>
 						<h3 class="mb-1 text-sm font-medium">{t('reports.by_field')}</h3>
-						{#if week.byLearningField.length === 0}
+						{#if byField.length === 0}
 							<p class="text-sm text-muted-foreground">{t('reports.by_field_empty')}</p>
 						{:else}
-							<ul class="flex flex-col gap-1 text-sm" data-testid="by-field">
-								{#each week.byLearningField as row (row.learningField)}
-									<li class="flex justify-between gap-3" data-testid="by-field-row">
-										<span class="min-w-0 break-words">{row.learningField}</span>
-										<span class="tabular-nums">{formatDuration(row.seconds)} h</span>
+							<ul class="flex flex-col gap-2 text-sm" data-testid="by-field">
+								{#each byField as row (row.learningField)}
+									<li data-testid="by-field-row">
+										<div class="flex items-baseline justify-between gap-3">
+											<span class="min-w-0 break-words">{row.learningField}</span>
+											<span class="shrink-0 whitespace-nowrap tabular-nums" data-testid="by-field-duration">{formatDuration(row.seconds)} h</span>
+										</div>
+										<div class="mt-1 h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+											<div class="h-full rounded-full bg-ui-accent" style:width="{longestField ? (row.seconds / longestField) * 100 : 0}%" data-testid="by-field-bar"></div>
+										</div>
 									</li>
 								{/each}
 							</ul>
 						{/if}
 					</div>
 
-					{#if week.trackedWorkSeconds !== undefined}
+					{#if week.trackedWorkSeconds !== undefined && tracked}
 						<div class="rounded-md border bg-muted/40 p-3 text-sm" data-testid="tracked-hint">
-							<p class="font-medium">{t('reports.tracked', { duration: formatDuration(week.trackedWorkSeconds) })}</p>
+							<p class="font-medium">
+								{t('reports.tracked', { duration: formatDuration(week.trackedWorkSeconds) })}{' '}·
+								{t(TRACKED_TEXT[tracked.relation], { duration: formatDuration(tracked.seconds) })}
+							</p>
 							<p class="text-xs text-muted-foreground">{t('reports.tracked_note')}</p>
 						</div>
 					{/if}
@@ -215,7 +237,7 @@
 					<div role="group" aria-label={t('reports.status.label')} class="flex flex-col gap-1">
 						<div class="flex flex-wrap gap-2">
 							{#each ['draft', 'done'] as const as status (status)}
-								<Button type="button" size="sm" variant={week.status === status ? 'default' : 'outline'} aria-pressed={week.status === status} disabled={statusBusy} onclick={() => setStatus(status)} data-testid="status-{status}">
+								<Button type="button" size="sm" class={TOUCH} variant={week.status === status ? 'default' : 'outline'} aria-pressed={week.status === status} disabled={statusBusy} onclick={() => setStatus(status)} data-testid="status-{status}">
 									{statusLabel(status)}
 								</Button>
 							{/each}
@@ -234,7 +256,7 @@
 			</Card>
 
 			<div class="flex flex-col gap-3">
-				{#each dates as date (date)}
+				{#each foldWeekend ? dates.slice(0, 5) : dates as date (date)}
 					{@const entries = entriesByDay.get(date) ?? []}
 					{@const dayTotal = entries.reduce((sum, e) => sum + (e.durationSeconds ?? 0), 0)}
 					<section class="rounded-lg border bg-card p-4" aria-labelledby="day-{date}" data-testid="day" data-date={date} aria-current={date === todayDate ? 'date' : undefined}>
@@ -252,12 +274,18 @@
 									{#if editingId === entry.id}
 										<EntryForm {entry} {date} {dates} {fields} onsaved={saved} oncancel={() => (editingId = null)} onreload={() => reloadEntry(entry.id)} />
 									{:else}
-										<div class="flex flex-wrap items-baseline justify-between gap-2">
-											<span class="min-w-0 break-words font-medium" data-testid="entry-learning-field">
+										<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-x-3">
+											<span class="min-w-0 flex-auto break-words sm:flex-1 sm:basis-40 font-medium" data-testid="entry-learning-field">
 												{entry.learningField}
 												{#if entry.draft}<Badge variant="secondary" class="ml-1">{t('reports.entry.draft_badge')}</Badge>{/if}
 											</span>
-											<span class="tabular-nums" data-testid="entry-duration-shown">{formatDuration(entry.durationSeconds ?? 0)} h</span>
+											<div class="ml-auto flex items-center gap-1 sm:gap-2">
+												<span class="mr-1 whitespace-nowrap tabular-nums" data-testid="entry-duration-shown">{formatDuration(entry.durationSeconds ?? 0)} h</span>
+												{#if deletingId !== entry.id}
+													<Button type="button" size="sm" class="{TOUCH} max-sm:px-2.5" variant="outline" aria-label={t('reports.entry.edit_label', { name: entry.learningField })} onclick={() => ((editingId = entry.id), (adding = null), (deletingId = null))}>{t('reports.entry.edit')}</Button>
+													<Button type="button" size="sm" class="{TOUCH} max-sm:px-2.5" variant="ghost" aria-label={t('reports.entry.delete_label', { name: entry.learningField })} onclick={() => (deletingId = entry.id)}>{t('reports.entry.delete')}</Button>
+												{/if}
+											</div>
 										</div>
 										{#if entry.notes}
 											<p class="mt-1 break-words whitespace-pre-wrap text-muted-foreground" data-testid="entry-notes-shown">{entry.notes}</p>
@@ -270,11 +298,6 @@
 													<Button type="button" size="sm" variant="outline" onclick={() => (deletingId = null)}>{t('common.cancel')}</Button>
 												</div>
 											</Alert>
-										{:else}
-											<div class="mt-2 flex flex-wrap gap-2">
-												<Button type="button" size="sm" variant="outline" aria-label={t('reports.entry.edit_label', { name: entry.learningField })} onclick={() => ((editingId = entry.id), (adding = null), (deletingId = null))}>{t('reports.entry.edit')}</Button>
-												<Button type="button" size="sm" variant="ghost" aria-label={t('reports.entry.delete_label', { name: entry.learningField })} onclick={() => (deletingId = entry.id)}>{t('reports.entry.delete')}</Button>
-											</div>
 										{/if}
 									{/if}
 								</li>
@@ -287,11 +310,24 @@
 							</div>
 						{:else}
 							<div class="mt-3">
-								<Button type="button" variant="outline" size="sm" aria-label={t('reports.day.add_label', { date: formatDateLong(date) })} onclick={() => ((adding = date), (editingId = null))} data-testid="add-entry">{t('reports.day.add')}</Button>
+								<Button type="button" variant="outline" size="sm" class={TOUCH} aria-label={t('reports.day.add_label', { date: formatDateLong(date) })} onclick={() => startAdding(date)} data-testid="add-entry">{t('reports.day.add')}</Button>
 							</div>
 						{/if}
 					</section>
 				{/each}
+
+				{#if foldWeekend}
+					<section class="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-3" aria-labelledby="weekend-heading" data-testid="weekend-empty">
+						<h3 id="weekend-heading" class="min-w-0 flex-1 text-sm font-semibold">{t('reports.weekend.empty')}</h3>
+						{#each weekend as date, index (date)}
+							<div data-testid="day" data-date={date} aria-current={date === todayDate ? 'date' : undefined}>
+								<Button type="button" variant="outline" size="sm" class={TOUCH} aria-label={t('reports.day.add_label', { date: formatDateLong(date) })} onclick={() => startAdding(date)} data-testid="add-entry">
+									<PlusIcon />{t(index === 0 ? 'reports.weekend.saturday' : 'reports.weekend.sunday')}
+								</Button>
+							</div>
+						{/each}
+					</section>
+				{/if}
 			</div>
 
 			<SourcesPanel year={shown.year} week={shown.week} onchange={(count) => week && (week.sourceCount = count)} />
