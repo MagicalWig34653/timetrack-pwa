@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { confirmDialog } from '#lib/test-confirm.js';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -109,6 +110,7 @@ describe('notification center', () => {
 
 		const first = screen.getAllByRole('listitem')[0];
 		await userEvent.click(within(first).getByRole('button', { name: /^Löschen:/ }));
+		await confirmDialog();
 		await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(2));
 
 		await userEvent.click(screen.getByLabelText('Nur ungelesene'));
@@ -189,6 +191,7 @@ describe('notification settings', () => {
 		await screen.findByText('Testnachricht wurde gesendet.');
 
 		await userEvent.click(screen.getByRole('button', { name: 'Push auf diesem Gerät deaktivieren' }));
+		await confirmDialog();
 		await screen.findByText('Push wurde deaktiviert.');
 		expect(push.existing).toBeNull();
 		expect(screen.getByText('Noch kein Gerät hat Push aktiviert.')).toBeInTheDocument();

@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { confirmDialog } from '#lib/test-confirm.js';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -111,6 +112,7 @@ describe('public poll page /g/<token>', () => {
 		expect(put).toBeTruthy();
 
 		await userEvent.click(screen.getByRole('button', { name: 'Stimme zurückziehen' }));
+		await confirmDialog();
 		await waitFor(() => expect(screen.queryAllByTestId('vote-row')).toHaveLength(0));
 		expect(screen.getByTestId('vote-notice')).toHaveTextContent('zurückgezogen');
 		expect(Object.keys(storedMemory(poll.token!).votes)).toHaveLength(0);
@@ -275,6 +277,7 @@ describe('public order page /g/<token>', () => {
 		await userEvent.click(screen.getByRole('button', { name: 'Änderung speichern' }));
 		await waitFor(() => expect(screen.getAllByTestId('order-entry')[1]).toHaveTextContent('Pasta'));
 		await userEvent.click(within(screen.getAllByTestId('order-entry')[1]).getByRole('button', { name: 'Eintrag Pasta löschen' }));
+		await confirmDialog();
 		await waitFor(() => expect(screen.getAllByTestId('order-entry')).toHaveLength(1));
 		expect(Object.keys(storedMemory(order.token!).entries)).toHaveLength(0);
 	});

@@ -1,5 +1,18 @@
 // P9: calendar power features (views, drag and drop, precise planning window, context menus, shared day detail).
 export const deCalendar = {
+	// short words of the phone month grid (about six letters fit)
+	'cal.mark.holiday': 'Feiert.',
+	'cal.mark.school_holiday': 'Ferien',
+	'cal.mark.vacation': 'Urlaub',
+	'cal.mark.sick': 'Krank',
+	'cal.mark.excused': 'Befreit',
+	'cal.mark.other': 'Sonst.',
+	'cal.mark.office': 'Büro',
+	'cal.mark.home': 'Home',
+	'cal.mark.customer': 'Kunde',
+	'cal.mark.school': 'Schule',
+	'cal.mark.off': 'Frei',
+	'cal.mark.worked': '✓',
 	'contextmenu.label': 'Kontextmenü',
 	'day.planning': 'Planung und Abwesenheiten',
 

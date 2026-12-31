@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { confirmDialog } from '#lib/test-confirm.js';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -6,6 +7,7 @@ import { api, setCsrfToken } from '#lib/api/client.js';
 import EntryForm from '#lib/components/reports/EntryForm.svelte';
 import ReportsTeaser from '#lib/components/reports/ReportsTeaser.svelte';
 import { sessionStore } from '#lib/session.svelte.js';
+import { formatDuration } from '#lib/time/format.js';
 import { zoneStore } from '#lib/time/zone.svelte.js';
 
 const pageState = vi.hoisted(() => ({ url: new URL('http://localhost/reports'), params: {} }));
@@ -218,11 +220,73 @@ describe('reports page', () => {
 		expect(screen.getByTestId('status-draft')).toHaveAttribute('aria-pressed', 'true');
 		await u.click(screen.getByTestId('status-done'));
 		await waitFor(() => expect(screen.getByTestId('status-done')).toHaveAttribute('aria-pressed', 'true'));
-		expect(screen.getByTestId('week-status-badge')).toHaveTextContent('Erledigt');
 		await addEntry(u, '2026-10-13', 'Netzwerke', '1:00');
 		expect(screen.getByTestId('status-done')).toHaveAttribute('aria-pressed', 'true');
 		await u.click(screen.getByTestId('status-draft'));
-		await waitFor(() => expect(screen.getByTestId('week-status-badge')).toHaveTextContent('Entwurf'));
+		await waitFor(() => expect(screen.getByTestId('status-draft')).toHaveAttribute('aria-pressed', 'true'));
+	});
+
+	it('folds an empty weekend into one row and unfolds it to add an entry', async () => {
+		const u = user();
+		await openReports();
+		const weekend = screen.getByTestId('weekend-empty');
+		expect(weekend).toHaveTextContent('Sa/So: keine Einträge');
+		expect(within(weekend).getAllByTestId('day').map((d) => d.dataset.date)).toEqual(['2026-10-17', '2026-10-18']);
+		expect(within(weekend).queryByText('Keine Einträge')).toBeNull();
+		await u.click(within(day('2026-10-18')).getByRole('button', { name: 'So: Eintrag hinzufügen für Sonntag, 18.10.2026' }));
+		expect(screen.queryByTestId('weekend-empty')).toBeNull();
+		expect(within(day('2026-10-18')).getByTestId('entry-form')).toBeInTheDocument();
+	});
+
+	it('names the dates in the folded weekend row', async () => {
+		await openReports();
+		expect(screen.getByTestId('weekend-empty')).toHaveTextContent('17.10. und 18.10.');
+	});
+
+	it('compares nothing when neither the report nor the time tracking has time', async () => {
+		const u = user();
+		await openReports();
+		// a week far ahead: no entries, nothing tracked
+		await u.clear(screen.getByTestId('week-year'));
+		await u.type(screen.getByTestId('week-year'), '2033');
+		await u.clear(screen.getByTestId('week-number'));
+		await u.type(screen.getByTestId('week-number'), '40{Enter}');
+		await waitFor(() => expect(screen.getByTestId('week-range')).toHaveTextContent('03.10.2033'));
+		const hint = await screen.findByTestId('tracked-hint');
+		expect(hint).toHaveTextContent('Arbeitszeit laut Zeiterfassung: 0:00 h');
+		expect(hint).not.toHaveTextContent('als im Bericht');
+		expect(hint).not.toHaveTextContent('genauso viel');
+	});
+
+	it('shows both weekend days in full once one of them has an entry', async () => {
+		await api.createReportEntry({ date: '2026-10-17', learningField: 'Betrieb', durationSeconds: 3600 });
+		await openReports();
+		expect(screen.queryByTestId('weekend-empty')).toBeNull();
+		expect(within(day('2026-10-18')).getByText('Keine Einträge')).toBeInTheDocument();
+	});
+
+	it('shows the week status only once, as the switch', async () => {
+		await openReports();
+		expect(screen.queryByTestId('week-status-badge')).toBeNull();
+		expect(screen.getAllByText('Entwurf')).toHaveLength(1);
+	});
+
+	it('names the difference between the report and the time tracking', async () => {
+		await api.createReportEntry({ date: '2026-10-12', learningField: 'A', durationSeconds: 86_400 });
+		await api.createReportEntry({ date: '2026-10-13', learningField: 'A', durationSeconds: 86_400 });
+		const { trackedWorkSeconds = 0 } = await api.getReportWeek(2026, 42);
+		await openReports();
+		const missing = formatDuration(172_800 - Math.floor(trackedWorkSeconds / 60) * 60);
+		expect(screen.getByTestId('tracked-hint')).toHaveTextContent(`${missing} h weniger als im Bericht`);
+	});
+
+	it('sorts the learning fields by time and draws a bar relative to the largest', async () => {
+		await api.createReportEntry({ date: '2026-10-12', learningField: 'Small', durationSeconds: 3600 });
+		await api.createReportEntry({ date: '2026-10-13', learningField: 'Large', durationSeconds: 14_400 });
+		await openReports();
+		const rows = screen.getAllByTestId('by-field-row');
+		expect(rows.map((r) => r.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Large 4:00 h', 'Small 1:00 h']);
+		expect(rows.map((r) => within(r).getByTestId('by-field-bar').style.width)).toEqual(['100%', '25%']);
 	});
 
 	it('navigates weeks, crosses into week 53 and refuses weeks that do not exist', async () => {
@@ -319,6 +383,7 @@ describe('reports page', () => {
 		expect(await panel.findByTestId('sources-error')).toHaveTextContent('Dieser Dateityp ist nicht erlaubt');
 
 		await u.click(panel.getByRole('button', { name: 'Quelle „skript.txt“ entfernen' }));
+		await confirmDialog();
 		await waitFor(() => expect(panel.getAllByTestId('source')).toHaveLength(1));
 		expect(mock.calls.some((c) => c.method === 'DELETE' && c.path.includes('/files/'))).toBe(true);
 	});

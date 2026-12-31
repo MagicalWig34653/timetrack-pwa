@@ -13,7 +13,6 @@ export const deErrors = {
 	'errorpage.offline_title': 'Keine Verbindung',
 	'errorpage.offline_text': 'Du bist offline. Sobald die Verbindung wieder da ist, kannst du es erneut versuchen. Änderungen werden offline nicht gespeichert.',
 	'errorpage.requested': 'Angeforderte Adresse',
-	'errorpage.status': 'Statuscode',
 	'errorpage.error_id': 'Fehler-ID',
 	'errorpage.retry': 'Erneut versuchen',
 	'errorpage.reload': 'Neu laden',

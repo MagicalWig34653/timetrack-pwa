@@ -11,6 +11,8 @@
 	let { children }: LayoutProps = $props();
 
 	onMount(() => {
+		// the static placeholder of app.html has done its job
+		document.getElementById('boot-skeleton')?.remove();
 		theme.init();
 		const stop = pwa.init();
 		if (shouldRegisterServiceWorker({ prod: import.meta.env.PROD, flag: import.meta.env.VITE_SW }, window.location)) {

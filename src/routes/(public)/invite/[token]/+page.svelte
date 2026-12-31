@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -103,12 +105,12 @@
 	description={phase === 'form' ? t('invite.description') : phase === 'oidc-form' ? t('oidc.register.description') : undefined}
 >
 	{#if phase === 'checking'}
-		<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+		<Skeleton />
 	{:else if phase === 'invalid'}
 		<Alert variant="destructive">{t('invite.invalid')}</Alert>
 		<a class="text-sm underline underline-offset-4" href="/login">{t('invite.to_login')}</a>
 	{:else if phase === 'unreachable'}
-		<Alert variant="destructive">{error}</Alert>
+		<LoadError message={error} onretry={() => location.reload()} />
 	{:else if phase === 'passkey-prompt'}
 		<Alert variant="warning">{t('oidc.passkey_prompt.body')}</Alert>
 		<Button size="lg" onclick={() => goto('/settings/passkeys')}>{t('oidc.passkey_prompt.setup')}</Button>

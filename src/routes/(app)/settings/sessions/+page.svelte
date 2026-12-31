@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
 	import { api } from '#lib/api/client.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import { Alert } from '#lib/components/ui/alert/index.js';
@@ -11,6 +12,7 @@
 	let error = $state('');
 
 	async function revoke() {
+		if (!(await confirmAction({ title: t('ask.sessions.title'), text: t('ask.sessions.text'), confirmLabel: t('ask.sessions.action') }))) return;
 		busy = true;
 		error = '';
 		done = false;

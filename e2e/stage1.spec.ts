@@ -194,6 +194,7 @@ test('used, revoked and expired invitations are rejected', async ({ browser }) =
 	await page.getByRole('button', { name: 'Einladung erstellen' }).click();
 	const revokedPath = new URL(await page.getByTestId('invite-link').innerText()).pathname;
 	await page.getByRole('listitem').filter({ hasText: 'widerruf' }).getByRole('button', { name: 'Widerrufen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByRole('listitem').filter({ hasText: 'widerruf' }).getByText('Widerrufen', { exact: true })).toBeVisible();
 	await anon.page.goto(revokedPath);
 	await expect(anon.page.getByText(msg)).toBeVisible();
@@ -239,6 +240,7 @@ test('revoking other sessions signs out the other device only', async ({ browser
 
 	await admin.page.goto('/settings/sessions');
 	await admin.page.getByRole('button', { name: 'Andere Sitzungen abmelden' }).click();
+	await admin.page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(admin.page.getByText('Alle anderen Sitzungen wurden beendet.')).toBeVisible();
 
 	await other.page.goto('/settings/passkeys');

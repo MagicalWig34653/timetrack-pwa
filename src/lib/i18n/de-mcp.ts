@@ -24,6 +24,7 @@ export const deMcp = {
 	'scope.preset_write': 'Lesen und schreiben',
 
 	'consent.title': 'Zugriff erlauben?',
+	'consent.error_title': 'Anfrage nicht geladen',
 	'consent.intro': '{client} möchte auf dein Timetrack-Konto zugreifen.',
 	'consent.redirect': 'Du wirst zu {host} weitergeleitet.',
 	'consent.unverified': 'Nicht verifizierter Client',
@@ -102,7 +103,7 @@ export const deMcp = {
 	'mcphelp.title': 'KI-Anbindung (MCP)',
 	'mcphelp.description': 'So verbindest du ChatGPT, Claude oder andere Clients mit Timetrack.',
 	'mcphelp.untested':
-		'Wichtig: Diese Schritte sind mit den echten Diensten noch nicht ausprobiert. Die Oberflächen von ChatGPT und Claude ändern sich, Bezeichnungen können abweichen. Melde dich, wenn etwas nicht passt.',
+		'Die Oberflächen von ChatGPT und Claude ändern sich, Bezeichnungen können abweichen.',
 	'mcphelp.url_title': 'Adresse des MCP-Servers',
 	'mcphelp.url_text': 'Diese Adresse trägst du im jeweiligen Client ein. Sie muss von dort aus über das Internet erreichbar sein.',
 	'mcphelp.url_copy': 'Adresse kopieren',

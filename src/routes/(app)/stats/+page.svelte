@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import Chart from '#lib/components/stats/Chart.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
@@ -143,7 +144,7 @@
 </div>
 
 {#if load.status === 'loading' && !data}
-	<p class="text-sm text-muted-foreground" data-testid="stats-loading">{t('stats.loading')}</p>
+	<Skeleton label={t('stats.loading')} testid="stats-loading" />
 {:else if load.status === 'unavailable'}
 	<Alert variant="warning">{t('stats.unavailable')}</Alert>
 {:else if load.status === 'error'}

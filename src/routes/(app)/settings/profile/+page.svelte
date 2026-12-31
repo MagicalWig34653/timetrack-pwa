@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import { ApiError } from '#lib/api/errors.js';
 	import type { Profile } from '#lib/api/types.js';
@@ -114,6 +117,8 @@
 
 	async function removeEmail() {
 		if (emailBusy) return;
+		// with mail available the row already asks in place
+		if (!confirmRemove && !(await confirmAction({ title: t('ask.email.title'), text: t('ask.email.text'), confirmLabel: t('ask.email.action') }))) return;
 		emailError = emailNotice = '';
 		emailBusy = true;
 		try {
@@ -138,9 +143,9 @@
 <PageHeader title={t('profile.title')} description={t('profile.description')} />
 
 {#if loadError}
-	<Alert variant="destructive">{loadError}</Alert>
+	<LoadError message={loadError} />
 {:else if !profile}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else}
 	<div class="flex flex-col gap-5">
 		<Panel title={t('profile.name_title')}>

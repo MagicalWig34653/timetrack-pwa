@@ -408,6 +408,7 @@ test('plan entries: set, change, remove (calendar UI) and a place reference', as
 
 	await page.getByRole('button', { name: 'Planung ändern' }).click();
 	await page.getByRole('button', { name: 'Planung entfernen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(cell.locator('[data-chip="plan"]')).toHaveCount(0);
 	plan = (await api(page, 'GET', `/api/v1/plan/days?from=${PLAN_DAY}&to=${PLAN_DAY}`)).body;
 	expect(plan).toEqual([]);
@@ -587,12 +588,12 @@ test('revoking a share takes effect immediately for the recipient', async () => 
 
 test('entries can be deleted: absences from the list, plan day, custom day', async () => {
 	const { page } = alice;
-	page.once('dialog', (d) => void d.accept());
 	await page.goto('/absences');
 	await goToYear(page, 'absences-year', 2026);
 	const rows = page.getByTestId('absence-row');
 	const before = await rows.count();
 	await rows.filter({ hasText: '06.07.' }).getByRole('button', { name: 'Löschen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('absence-row')).toHaveCount(before - 1);
 	expect((await api(page, 'GET', `/api/v1/absences/${ids.sick}`)).status).toBe(404);
 	expect((await api(page, 'DELETE', `/api/v1/absences/${ids.half}`)).status).toBe(204);

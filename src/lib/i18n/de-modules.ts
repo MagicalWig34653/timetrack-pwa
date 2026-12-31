@@ -28,6 +28,7 @@ export const deModules = {
 	'modules.state_server_hint': 'Ein Administrator hat dieses Modul für den ganzen Server abgeschaltet. Es kann hier nicht eingeschaltet werden.',
 	'modules.switch_label': '{name} nutzen',
 	'modules.saved': 'Gespeichert.',
+	'modules.load_failed': 'Die Funktionen konnten nicht geladen werden.',
 	'modules.unavailable': 'Dieser Server unterstützt Modulschalter noch nicht. Alle Funktionen stehen zur Verfügung.',
 
 	'modules.disabled_title': 'Dieses Modul ist deaktiviert',

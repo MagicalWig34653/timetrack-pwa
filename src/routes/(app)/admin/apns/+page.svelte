@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { ApnsCheckResult, ApnsStatus } from '#lib/api/types.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -63,7 +65,7 @@
 <PageHeader title={t('apns.title')} description={t('apns.description')} />
 
 {#if loading}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
 {:else if forbidden}
 	<Alert variant="warning" data-testid="apns-forbidden">{t('apns.forbidden')}</Alert>
 {:else if unsupported}
@@ -72,7 +74,7 @@
 		<p>{t('apns.unsupported_text')}</p>
 	</Alert>
 {:else if loadError}
-	<Alert variant="destructive" data-testid="apns-load-error">{loadError}</Alert>
+	<LoadError message={loadError} testid="apns-load-error" />
 {:else if status}
 	<div class="flex flex-col gap-6">
 		<Panel title={t('apns.status.title')} data-testid="apns-status">
@@ -113,8 +115,11 @@
 
 		{#if !status.configured}
 			<Panel title={t('apns.setup.title')} description={t('apns.setup.text')} data-testid="apns-setup">
-				<pre class="overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-[13px] leading-relaxed" data-testid="apns-example">{SETUP.join('\n')}</pre>
-				<p class="mt-3 text-[13px] text-muted-foreground">{t('apns.setup.docs')}: <a class="underline underline-offset-2" href="https://magicalwig34653.github.io/timetrack-backend/docs/deployment" target="_blank" rel="noopener" data-testid="apns-docs">docs/deployment</a></p>
+				<details>
+					<summary class="cursor-pointer py-1 text-sm font-medium">{t('apns.setup.details')}</summary>
+					<pre class="overflow-x-auto rounded-lg border bg-muted/40 p-3 font-mono text-[13px] leading-relaxed" data-testid="apns-example">{SETUP.join('\n')}</pre>
+				</details>
+				<p class="mt-3 text-[13px] text-muted-foreground"><a class="underline underline-offset-2" href="https://magicalwig34653.github.io/timetrack-backend/docs/deployment" target="_blank" rel="noopener" data-testid="apns-docs">{t('apns.setup.docs')}</a></p>
 				<ul class="mt-3 list-disc pl-5 text-[13px] text-muted-foreground" data-testid="apns-checklist">
 					<li>{t('apns.setup.check_block')}</li>
 					<li>{t('apns.setup.check_deploy')}</li>

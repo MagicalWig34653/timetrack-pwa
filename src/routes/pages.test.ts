@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
+import { confirmDialog } from '#lib/test-confirm.js';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -231,6 +232,7 @@ describe('admin invitations', () => {
 		await signInAsAdmin();
 		render(InvitationsPage);
 		await userEvent.click(await screen.findByRole('button', { name: 'Widerrufen' }));
+		await confirmDialog();
 		await waitFor(() => expect(screen.getByText('Widerrufen', { selector: '[data-slot=badge]' })).toBeInTheDocument());
 	});
 });

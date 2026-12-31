@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api, ApiError } from '#lib/api/client.js';
 	import type { MailCheckResult, MailStatus } from '#lib/api/types.js';
 	import CopyButton from '#lib/components/app/CopyButton.svelte';
@@ -112,7 +114,7 @@
 <PageHeader title={t('mail.title')} description={t('mail.description')} />
 
 {#if loading}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
 {:else if forbidden}
 	<Alert variant="warning" data-testid="mail-forbidden">{t('mail.forbidden')}</Alert>
 {:else if unsupported}
@@ -121,7 +123,7 @@
 		<p>{t('mail.unsupported_text')}</p>
 	</Alert>
 {:else if loadError}
-	<Alert variant="destructive" data-testid="mail-load-error">{loadError}</Alert>
+	<LoadError message={loadError} testid="mail-load-error" />
 {:else if status}
 	<div class="flex flex-col gap-6">
 		<Panel title={t('mail.status.title')} data-testid="mail-status">
@@ -174,6 +176,9 @@
 
 		{#if !status.configured}
 			<Panel title={t('mail.setup.title')} description={t('mail.setup.text')} data-testid="mail-setup">
+				<details>
+					<summary class="cursor-pointer py-1 text-sm font-medium">{t('mail.setup.details')}</summary>
+					<div class="pt-2">
 				<ul class="flex flex-col gap-3 text-sm">
 					<li class="flex flex-col gap-0.5">
 						<span><code class="font-mono font-medium">SMTP_HOST</code> <StatusChip tone="accent" dot={false}>{t('mail.setup.required')}</StatusChip></span>
@@ -198,8 +203,10 @@
 					</div>
 					<pre class="overflow-x-auto font-mono text-[13px] leading-relaxed" data-testid="mail-example">{[...SETUP_LINES.required, ...SETUP_LINES.optional].join('\n')}</pre>
 				</div>
+					</div>
+				</details>
 				<p class="mt-3 text-[13px] text-muted-foreground">{t('mail.setup.after')}</p>
-				<p class="mt-1 text-[13px] text-muted-foreground" data-testid="mail-docs">{t('mail.setup.docs')}: <a class="underline underline-offset-2" href="https://magicalwig34653.github.io/timetrack-backend/docs/installation/konfiguration" target="_blank" rel="noopener">docs/installation/konfiguration</a></p>
+				<p class="mt-1 text-[13px] text-muted-foreground" data-testid="mail-docs"><a class="underline underline-offset-2" href="https://magicalwig34653.github.io/timetrack-backend/docs/installation/konfiguration" target="_blank" rel="noopener">{t('mail.setup.docs')}</a></p>
 			</Panel>
 		{:else}
 			<Panel title={t('mail.check.title')} description={t('mail.check.text')} data-testid="mail-check">

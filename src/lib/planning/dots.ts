@@ -1,4 +1,5 @@
 import type { DayInfo } from './calendar';
+import { ABSENCE_CLASSES, HOLIDAY_CLASS, PLAN_CLASSES, SCHOOL_HOLIDAY_CLASS } from './labels';
 
 export type DotColor = 'holiday' | 'school_holiday' | 'vacation' | 'sick' | 'excused' | 'other' | 'office' | 'home' | 'customer' | 'school' | 'off' | 'worked';
 
@@ -6,28 +7,21 @@ export interface Dot {
 	/** Same keys as the legend filter (holiday, school_holiday, vacation, sick, ..., plan, worked) */
 	kind: string;
 	color: DotColor;
-	/** planned or requested vacation: drawn as a ring instead of a filled dot */
+	/** planned or requested vacation: drawn with a dashed outline */
 	hollow: boolean;
 }
 
-/** Text colour classes (the dot uses `bg-current`); `ring-current` draws the hollow variant. */
-export const DOT_CLASSES: Record<DotColor, string> = {
-	holiday: 'bg-amber-500 text-amber-500',
-	school_holiday: 'bg-yellow-400 text-yellow-500',
-	vacation: 'bg-sky-500 text-sky-500',
-	sick: 'bg-rose-500 text-rose-500',
-	excused: 'bg-teal-500 text-teal-500',
-	other: 'bg-violet-500 text-violet-500',
-	office: 'bg-emerald-500 text-emerald-500',
-	home: 'bg-teal-400 text-teal-400',
-	customer: 'bg-orange-500 text-orange-500',
-	school: 'bg-indigo-500 text-indigo-500',
-	off: 'bg-zinc-400 text-zinc-400',
-	worked: 'bg-foreground/60 text-foreground/60'
+/** Background and text colour of a phone cell mark, matching the chips of the wider views. */
+export const MARK_CLASSES: Record<DotColor, string> = {
+	holiday: HOLIDAY_CLASS,
+	school_holiday: SCHOOL_HOLIDAY_CLASS,
+	...ABSENCE_CLASSES,
+	...PLAN_CLASSES,
+	worked: 'text-muted-foreground'
 };
 
 /**
- * The coloured dots of one calendar day in the order holiday, school holiday, absences, plan, worked time. Filters from the
+ * The marks of one calendar day in the order holiday, school holiday, absences, plan, worked time. Filters from the
  * legend (`hidden`) apply as in the chip view. Colour is never the only signal: the cell's accessible name lists everything.
  */
 export function dotsOf(info: DayInfo, hidden: Set<string> = new Set()): Dot[] {

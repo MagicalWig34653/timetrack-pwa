@@ -2,10 +2,10 @@
 
 Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `docs/decisions/` (kanonisch); hier nur, was die PWA allein betrifft.
 
-## 18.12.2026: Volle Berichtsheft-Woche kompakter, Wochenkopf entwirren (Karte C49851C6, nachgetragen 25.12.)
+## 18.12.2026: Volle Berichtsheft-Woche kompakter, Wochenkopf entwirren (Karten C49851C6, D5A01908; gebaut 26.12.)
 
-- **Entscheidung:** Gebaut werden „1 und 2“ aus dem Kurzblick: beschriftete Knöpfe neben die Zeit, leeres Wochenende in eine Zeile, doppeltes „Entwurf“ weg, Unterschied zur Zeiterfassung nennen, Balken je Lernfeld. Jahr/KW-Felder und „Quellen“ bleiben vorerst offen sichtbar. Noch nicht gebaut (Karte D5A01908).
-- **Grund:** Antwort von Lino auf Frage 367C5006: Eine volle Woche ist sehr lang und der Wochenkopf unklar.
+- **Entscheidung:** Gebaut sind „1 und 2“ aus dem Kurzblick: beschriftete Knöpfe neben der Zeit, leeres Wochenende in einer Zeile („+ Sa“, „+ So“ klappt beide Tage auf), kein zweites „Entwurf“, der Unterschied zur Zeiterfassung steht dabei („6:40 h weniger/mehr als im Bericht“), Lernfelder nach Zeit sortiert mit Balken (relativ zum größten). Am Handy sehen die Knöpfe 32 px hoch aus und haben 44 px Tippfläche, sonst wäre die Woche kaum kürzer. Jahr/KW-Felder und „Quellen“ bleiben offen sichtbar. Die Zeit „5:00 h“ bricht nicht mehr um (Karte 167E0AE0). Nach der Abnahme (26.12.): Die Wochenendzeile nennt die Daten, eine Woche ganz ohne Zeiten vergleicht nichts, am Handy steht der Unterschied in eigener Zeile.
+- **Grund:** Antwort auf Frage 367C5006: Eine volle Woche ist sehr lang und der Wochenkopf unklar.
 
 ## 22.12.2026: Kalender und Urlaub leichter lesbar (Karte 63C682F2)
 
@@ -75,3 +75,8 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** `static/THIRD-PARTY-NOTICES.txt` steht in `.gitignore`; `build`, `dev`, `dev:mock` und `prepare` erzeugen sie. Das Backend-Image baut mit `npm ci && npm run build` und liefert sie weiter aus (Test `e2e-pwa/license-notices.spec.ts`).
 - **Grund:** Jede Versionsanhebung machte die CI rot, bis jemand die eingecheckte Datei von Hand neu erzeugte.
+
+## 25.12.2026: Eine Rückfrage, ein Fehlerblock, eine Ladeform (HIG B1, H1–H6, Karte 7DC6C5E0)
+
+- **Entscheidung:** Löschen, Widerrufen und Abschalten fragen über `confirmAction` (`src/lib/confirm.svelte.ts`) mit einem Knopf, der die Tat nennt; kein `window.confirm` dafür. Ladefehler zeigen `LoadError` („Erneut versuchen“ lädt die Seite neu, ohne Neustart der App), Ladezeiten `Skeleton`; vor dem Start der App steht eine Platzhalterform (`static/boot.css`, weil die CSP des Backends keine Inline-Skripte erlaubt). Leere-Meldungen nur nach erfolgreichem Laden. Der Handy-Monat im Kalender nennt Einträge mit Kurzwort statt Farbpunkt.
+- **Grund:** HIG-Prüfung: ein Blocker und sechs hohe Befunde. Ein gemeinsamer Weg je Zweck statt Einzellösungen je Seite; Rückfrage statt Rückgängig, weil die Schnittstelle gelöschte Einträge nicht wiederherstellt.

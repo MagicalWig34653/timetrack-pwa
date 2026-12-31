@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import type { FileMeta } from '#lib/api/types.js';
 	import { Alert } from '#lib/components/ui/alert/index.js';
@@ -95,7 +96,7 @@
 		</div>
 		<div class="min-h-0 flex-1 overflow-auto rounded-lg border bg-background" data-testid="preview-body">
 			{#if status === 'loading'}
-				<p class="p-4 text-sm text-muted-foreground">{t('common.loading')}</p>
+				<Skeleton compact />
 			{:else if status === 'error'}
 				<div class="p-4"><Alert variant="destructive" data-testid="preview-error">{error}</Alert></div>
 			{:else if status === 'ready' && kind === 'image' && url}

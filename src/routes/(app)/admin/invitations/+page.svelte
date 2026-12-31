@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import type { Invitation, InvitationCreated } from '#lib/api/types.js';
@@ -20,10 +23,13 @@
 	let note = $state('');
 	let created = $state<{ link: string; expiresAt: string } | null>(null);
 
+	let failed = $state(false);
+
 	async function load() {
 		try {
 			invitations = await api.listInvitations();
 		} catch (e) {
+			failed = true;
 			error = errorMessage(e);
 		} finally {
 			loading = false;
@@ -52,6 +58,7 @@
 	}
 
 	async function revoke(id: string) {
+		if (!(await confirmAction({ title: t('ask.invitation.title'), text: t('ask.invitation.text'), confirmLabel: t('ask.invitation.action') }))) return;
 		busy = true;
 		error = '';
 		try {
@@ -67,7 +74,7 @@
 
 <PageHeader title={t('invitations.title')} description={t('invitations.description')} />
 
-{#if error}<Alert variant="destructive" class="mb-4">{error}</Alert>{/if}
+{#if error && !failed}<Alert variant="destructive" class="mb-4">{error}</Alert>{/if}
 
 {#if created}
 	<Alert variant="success" class="mb-4 flex flex-col gap-3">
@@ -96,7 +103,9 @@
 </Card>
 
 {#if loading}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
+{:else if failed}
+	<LoadError message={error} />
 {:else}
 	<ul class="flex flex-col gap-3" aria-label={t('invitations.list')}>
 		{#each invitations as invitation (invitation.id)}

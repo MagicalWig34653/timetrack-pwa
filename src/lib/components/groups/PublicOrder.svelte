@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
 	import Download from '@lucide/svelte/icons/download';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import StatusChip from '#lib/components/app/StatusChip.svelte';
@@ -133,6 +134,7 @@
 
 	async function remove(entry: OrderEntry) {
 		if (busy) return;
+		if (!(await confirmAction({ title: t('ask.order_entry.title'), text: t('ask.order_entry.text', { item: entry.item }), confirmLabel: t('ask.order_entry.action') }))) return;
 		busy = true;
 		formError = '';
 		try {

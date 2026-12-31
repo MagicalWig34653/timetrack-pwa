@@ -31,7 +31,7 @@ export const deMail = {
 	'mail.hints.info': 'Hinweis',
 
 	'mail.setup.title': 'E-Mail einrichten',
-	'mail.setup.text': 'Auf diesem Server ist noch kein E-Mail-Versand eingerichtet. Setze diese Werte in der Umgebung des Servers (Compose: compose.yaml oder .env, Swarm: stack.env) und starte den Server neu.',
+	'mail.setup.text': 'Auf diesem Server ist noch kein E-Mail-Versand eingerichtet. Das richtet ein, wer den Server betreibt; danach muss der Server neu starten.',
 	'mail.setup.required': 'Pflicht',
 	'mail.setup.optional': 'Optional',
 	'mail.setup.var_host': 'Adresse des Mailservers',
@@ -39,9 +39,10 @@ export const deMail = {
 	'mail.setup.var_port': 'Port, Standard 587',
 	'mail.setup.var_tls': 'starttls (Standard), implicit oder off (nur lokal)',
 	'mail.setup.var_user': 'Benutzername, nur zusammen mit dem Passwort',
-	'mail.setup.var_password': 'Passwort. Im Container besser als Datei: SMTP_PASSWORD_FILE=/run/secrets/tt_smtp_password (Docker-Secret).',
+	'mail.setup.var_password': 'Passwort, am besten als geheime Datei',
 	'mail.setup.example': 'Beispiel',
-	'mail.setup.docs': 'Anleitung: Konfigurationsreferenz, Abschnitt E-Mail',
+	'mail.setup.details': 'Angaben für den Serverbetrieb',
+	'mail.setup.docs': 'Anleitung für den Serverbetrieb, Abschnitt E-Mail',
 	'mail.setup.after': 'Danach diese Seite neu laden und die Verbindung prüfen.',
 
 	'mail.check.title': 'Verbindung prüfen',

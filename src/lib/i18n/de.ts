@@ -2,6 +2,7 @@ import { deAccounts } from './de-accounts';
 import { deCalendar } from './de-calendar';
 import { deCalendarFeeds } from './de-calendar-feeds';
 import { deCompanyDays } from './de-company-days';
+import { deConfirm } from './de-confirm';
 import { deDesign } from './de-design';
 import { deErrors } from './de-errors';
 import { deApns } from './de-apns';
@@ -34,6 +35,7 @@ export const de = {
 	...deCalendar,
 	...deCalendarFeeds,
 	...deCompanyDays,
+	...deConfirm,
 	...deDesign,
 	...deErrors,
 	...deMail,
@@ -619,7 +621,6 @@ export const de = {
 	'account_time.kind.opening': 'Anfangsstand',
 	'account_time.kind.correction': 'Korrektur',
 	'account_time.delete': 'Löschen',
-	'account_time.delete_confirm': 'Diese Zeitkonto-Anpassung wirklich löschen? Der Saldo wird neu berechnet.',
 	'account_time.deleted': 'Anpassung gelöscht und Saldo neu berechnet.',
 	'account_time.previous': 'Zurück',
 	'account_time.next': 'Weiter',
@@ -667,7 +668,7 @@ export const de = {
 	'devices.created_text': 'Das Token wird nur jetzt angezeigt. Kopiere es in deinen Kurzbefehl. Später ist es nicht mehr abrufbar.',
 	'devices.created_done': 'Ich habe es gespeichert',
 	'devices.help_title': 'Kurzbefehle und Automatik',
-	'devices.help_intro': 'Ein Kurzbefehl meldet Ereignisse an die Schnittstelle. Die Schritt-für-Schritt-Anleitung steht in der Datei docs/SHORTCUTS.md im PWA-Repository (noch nicht auf einem echten Gerät geprüft); hier die Eckdaten.',
+	'devices.help_intro': 'Ein Kurzbefehl auf deinem Gerät kann Ereignisse an Timetrack melden, zum Beispiel beim Ankommen. Dafür brauchst du diese Angaben.',
 	'devices.help_auth': 'Anmeldung nur über den Header „Authorization: Bearer <Token>“, ohne Cookie.',
 	'devices.help_types': 'Ereignisarten: arrival (Ankunft), presence_confirmed (Aufenthalt bestätigt), departure (Abfahrt), cancel (Abbruch, z. B. Vorbeifahrt).',
 	'devices.help_idempotent': 'Jedes Ereignis braucht eine eigene eventId (UUID). Wird dasselbe Ereignis erneut gesendet, bekommst du das erste Ergebnis zurück.',

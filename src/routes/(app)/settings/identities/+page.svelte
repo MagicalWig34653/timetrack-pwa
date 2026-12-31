@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -20,6 +22,7 @@
 	let identities = $state<ExternalIdentity[]>([]);
 	let oidc = $state<{ enabled: boolean; name?: string }>({ enabled: false });
 	let loading = $state(true);
+	let failed = $state(false);
 	let busy = $state(false);
 	let error = $state('');
 	let notice = $state(linkedBanner ? t('identities.linked_ok') : '');
@@ -37,7 +40,10 @@
 			identities = await api.listIdentities();
 		} catch (e) {
 			// 404/501: the server has no OIDC support, show the empty state instead of an error
-			if (!(e instanceof ApiError && (e.status === 404 || e.status === 501))) error = errorMessage(e);
+			if (!(e instanceof ApiError && (e.status === 404 || e.status === 501))) {
+				failed = true;
+				error = errorMessage(e);
+			}
 		} finally {
 			loading = false;
 		}
@@ -90,7 +96,7 @@
 <PageHeader title={t('identities.title')} description={t('identities.description')} />
 
 {#if notice}<Alert variant="success" class="mb-4">{notice}</Alert>{/if}
-{#if error}<Alert variant="destructive" class="mb-4">{error}</Alert>{/if}
+{#if error && !failed}<Alert variant="destructive" class="mb-4">{error}</Alert>{/if}
 {#if reauth}
 	<Alert variant="warning" class="mb-4 flex flex-col gap-3">
 		<p class="font-medium">{t('identities.reauth_title')}</p>
@@ -100,7 +106,9 @@
 {/if}
 
 {#if loading}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
+{:else if failed}
+	<LoadError message={error} />
 {:else}
 	<ul class="flex flex-col gap-3" aria-label={t('identities.title')}>
 		{#each identities as identity (identity.id)}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api/client.js';
 	import type { Passkey } from '#lib/api/types.js';
@@ -14,6 +16,7 @@
 
 	let passkeys = $state<Passkey[]>([]);
 	let loading = $state(true);
+	let failed = $state(false);
 	let busy = $state(false);
 	let error = $state('');
 	let notice = $state('');
@@ -28,6 +31,7 @@
 		try {
 			passkeys = await api.listPasskeys();
 		} catch (e) {
+			failed = true;
 			error = errorMessage(e);
 		} finally {
 			loading = false;
@@ -78,12 +82,14 @@
 
 <PageHeader title={t('passkeys.title')} description={t('passkeys.description')} />
 
-{#if error}<Alert variant="destructive" class="mb-4">{error}</Alert>{/if}
+{#if error && !failed}<Alert variant="destructive" class="mb-4">{error}</Alert>{/if}
 {#if notice}<Alert variant="success" class="mb-4">{notice}</Alert>{/if}
 {#if !supported}<Alert variant="warning" class="mb-4">{t('webauthn.unsupported')}</Alert>{/if}
 
 {#if loading}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
+{:else if failed}
+	<LoadError message={error} />
 {:else}
 	<ul class="flex flex-col gap-3" aria-label={t('passkeys.title')}>
 		{#each passkeys as passkey (passkey.id)}

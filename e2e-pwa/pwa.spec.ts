@@ -231,6 +231,7 @@ test('push: enable on this device with granted permission, list, test, and a del
 	// back to the settings by client-side navigation (a reload would drop the patched PushManager of this test)
 	await page.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'NAVIGATE', url: '/settings/notifications' } })));
 	await page.getByRole('button', { name: 'Push auf diesem Gerät deaktivieren' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByText('Push wurde deaktiviert.')).toBeVisible();
 	await context.close();
 });

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { api } from '#lib/api/client.js';
 	import type { CancelledSegment, Segment, SegmentKind } from '#lib/api/types.js';
 	import ConfirmDialog from '#lib/components/app/ConfirmDialog.svelte';
@@ -186,11 +188,11 @@
 {#if notice}<Alert variant="success" class="mb-4" data-testid="trash-notice">{notice}</Alert>{/if}
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Alert variant="warning">{t('stats.unavailable')}</Alert>
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="mb-3 flex flex-wrap items-center gap-2" data-testid="trash-actions">
 		{#if visible.length > 0}

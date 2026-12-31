@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { pageRetry } from '#lib/retry.svelte.js';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import X from '@lucide/svelte/icons/x';
@@ -142,7 +143,7 @@
 				<ModuleDisabled module={blockedBy} />
 			{:else}
 				<!-- A render/effect error in one page must not blank the shell: show the error panel with a retry (E1). Reset per route. -->
-				{#key shellKey}
+				{#key `${shellKey}:${pageRetry.attempt}`}
 					<svelte:boundary onerror={(error) => console.error(error)}>
 						{@render children()}
 						{#snippet failed(_error, reset)}

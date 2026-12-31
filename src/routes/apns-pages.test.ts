@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/svelte';
+import { confirmDialog } from '#lib/test-confirm.js';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockFetch } from '../../mock/fetch.ts';
@@ -45,7 +46,7 @@ describe('/admin/apns', () => {
 		expect(screen.getByTestId('apns-hint-not_configured')).toBeInTheDocument();
 		expect(screen.getByTestId('apns-example')).toHaveTextContent('APNS_KEY_ID');
 		expect(screen.getByTestId('apns-docs')).toHaveAttribute('href', 'https://magicalwig34653.github.io/timetrack-backend/docs/deployment');
-		expect(screen.getByTestId('apns-checklist')).toHaveTextContent('docker stack deploy');
+		expect(screen.getByTestId('apns-checklist')).toHaveTextContent('neu eingerichtet und gestartet');
 		expect(screen.queryByTestId('apns-check-run')).toBeNull();
 	});
 
@@ -106,6 +107,7 @@ describe('Apple devices in the notification settings', () => {
 		await userEvent.click(within(list).getAllByRole('button', { name: 'Testmitteilung senden' })[0]);
 		expect(await screen.findByTestId('apns-error')).toHaveTextContent('Zu viele Testmitteilungen');
 		await userEvent.click(within(list).getAllByRole('button', { name: 'Entfernen' })[0]);
+		await confirmDialog();
 		await screen.findByTestId('apns-notice');
 		expect(within(screen.getByTestId('apns-device-list')).getAllByTestId('apns-device')).toHaveLength(1);
 	});

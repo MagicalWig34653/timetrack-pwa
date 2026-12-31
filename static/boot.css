@@ -1,0 +1,13 @@
+/* Placeholder of app.html until the app has mounted. Own file: the content security policy blocks inline styles. */
+#boot-skeleton { position: fixed; inset: 0; display: flex; overflow: hidden; background: #fff; --boot-bar: #ececef; --boot-line: #e5e5e8; }
+.dark #boot-skeleton { background: #171717; --boot-bar: #2e2e2e; --boot-line: #333; }
+#boot-skeleton i { display: block; height: 16px; border-radius: 6px; background: var(--boot-bar); animation: boot-pulse 1.6s ease-in-out infinite; }
+#boot-skeleton .boot-nav { display: none; width: 256px; flex: none; flex-direction: column; gap: 20px; padding: 24px 20px; border-right: 1px solid var(--boot-line); }
+#boot-skeleton .boot-main { display: flex; flex: 1; max-width: 1240px; flex-direction: column; gap: 16px; padding: 24px 16px; }
+#boot-skeleton .boot-title { width: 45%; height: 28px; }
+#boot-skeleton .boot-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--boot-line); border-radius: 10px; }
+#boot-skeleton .boot-card i:first-child { width: 33%; }
+#boot-skeleton .boot-card i:last-child { width: 60%; }
+@media (min-width: 760px) { #boot-skeleton .boot-nav { display: flex; } #boot-skeleton .boot-main { padding: 36px 40px; } }
+@keyframes boot-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { #boot-skeleton i { animation: none; } }

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
+	import LoadError from '#lib/components/app/LoadError.svelte';
+	import Skeleton from '#lib/components/app/Skeleton.svelte';
 	import { goto } from '$app/navigation';
 	import BellRing from '@lucide/svelte/icons/bell-ring';
 	import FileClock from '@lucide/svelte/icons/file-clock';
@@ -111,6 +114,7 @@
 
 	async function remove(item: AppNotification) {
 		if (busy) return;
+		if (!(await confirmAction({ title: t('ask.notification.title'), text: t('ask.notification.text', { title: item.title }), confirmLabel: t('ask.notification.action') }))) return;
 		busy = true;
 		error = '';
 		notice = '';
@@ -135,11 +139,11 @@
 <PageHeader title={t('notifications.title')} description={t('notifications.description')} />
 
 {#if load.status === 'loading'}
-	<p class="text-sm text-muted-foreground" role="status">{t('common.loading')}</p>
+	<Skeleton />
 {:else if load.status === 'unavailable'}
 	<Unavailable />
 {:else if load.status === 'error'}
-	<Alert variant="destructive">{load.message}</Alert>
+	<LoadError message={load.message} />
 {:else}
 	<div class="flex flex-col gap-4">
 		<div class="flex flex-wrap items-center justify-between gap-3">

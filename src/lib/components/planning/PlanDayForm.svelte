@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
 	import { api } from '#lib/api/client.js';
 	import type { Place, PlanDay, PlanMode } from '#lib/api/types.js';
 	import Field from '#lib/components/app/Field.svelte';
@@ -8,7 +9,7 @@
 	import { Select } from '#lib/components/ui/select/index.js';
 	import { errorMessage, t } from '#lib/i18n/index.js';
 	import { PLAN_MODES, planModeLabel } from '#lib/planning/labels.js';
-	import { formatDateNumeric } from '#lib/time/dates.js';
+	import { formatDateLong, formatDateNumeric } from '#lib/time/dates.js';
 	import { untrack } from 'svelte';
 
 	let {
@@ -54,6 +55,7 @@
 
 	async function remove() {
 		if (pending) return;
+		if (!(await confirmAction({ title: t('ask.plan_day.title'), text: t('ask.plan_day.text', { date: formatDateLong(date) }), confirmLabel: t('ask.plan_day.action') }))) return;
 		formError = '';
 		pending = true;
 		try {

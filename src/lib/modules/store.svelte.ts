@@ -10,6 +10,8 @@ class ModuleStore {
 	/** null = unknown / not supported by the server */
 	statuses = $state<ModuleStatus[] | null>(null);
 	loaded = $state(false);
+	/** the last read failed (not the same as a server without the module API) */
+	failed = $state(false);
 	#accountId: string | null = null;
 	#inflight: Promise<void> | null = null;
 
@@ -35,9 +37,11 @@ class ModuleStore {
 		this.#inflight = (async () => {
 			try {
 				this.statuses = await api.listModules();
+				this.failed = false;
 			} catch (error) {
 				// older backend without the module API: everything is available
-				if (error instanceof ApiError && (error.status === 404 || error.status === 501)) this.statuses = null;
+				this.failed = !(error instanceof ApiError && (error.status === 404 || error.status === 501));
+				if (!this.failed) this.statuses = null;
 			} finally {
 				this.loaded = true;
 				this.#inflight = null;
@@ -54,6 +58,7 @@ class ModuleStore {
 	reset(): void {
 		this.statuses = null;
 		this.loaded = false;
+		this.failed = false;
 		this.#accountId = null;
 		this.#inflight = null;
 	}

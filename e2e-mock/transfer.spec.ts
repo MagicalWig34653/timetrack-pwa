@@ -114,6 +114,7 @@ test('import: decimal hours note, row errors and template round trip', async ({ 
 	await expect(page.getByTestId('count-valid')).toHaveText('1');
 	await expect(page.getByTestId('error-table')).toContainText('Das Datum ist nicht lesbar.');
 	await page.getByRole('button', { name: 'Import verwerfen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('dropzone')).toBeVisible();
 	await context.close();
 });
@@ -202,6 +203,7 @@ test('attachments: upload on an absence, download, remove; wrong type is refused
 	expect(download.suggestedFilename()).toBe('Krankmeldung.txt');
 	expect(readFileSync((await download.path())!, 'utf8')).toBe('Attest vom Arzt');
 	await item.getByRole('button', { name: /entfernen/ }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(attachments.getByTestId('attachment')).toHaveCount(0);
 	await context.close();
 });

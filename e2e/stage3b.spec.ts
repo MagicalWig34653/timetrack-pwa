@@ -359,6 +359,7 @@ test('import wizard (XLSX built in the test): second sheet, header row, saved te
 	await expect(page.getByTestId('count-valid')).toHaveText('0');
 	// leaving without committing discards nothing but also writes nothing
 	await page.getByRole('button', { name: 'Import verwerfen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('import-notice')).toContainText('verworfen');
 	expect(await segmentsIn(page)).toHaveLength(6);
 });
@@ -402,10 +403,12 @@ test('import wizard: decimal hours 7,7 are 7:42 (not 7:07); templates can be app
 	await expect(page.locator('#time-format')).toHaveValue('decimal_hours');
 	await page.locator('#template-select').selectOption({ label: 'Excel Zeiten' });
 	await page.getByRole('button', { name: 'Vorlage löschen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('import-notice')).toContainText('Vorlage gelöscht.');
 	const left = await api(page, 'GET', '/api/v1/import-templates');
 	expect(left.body.map((x: any) => x.name)).toEqual(['Dezimalstunden']);
 	await page.getByRole('button', { name: 'Import verwerfen' }).first().click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(page.getByTestId('step-heading')).toHaveText('Datei wählen');
 });
 
@@ -676,6 +679,7 @@ test('absence attachment in the UI: upload, list, download equals the bytes, rem
 	ids.filePngUi = meta.id;
 	// remove: link and file are gone
 	await row.getByRole('button', { name: 'krankmeldung.png entfernen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(section.getByTestId('attachment-notice')).toHaveText('Anhang entfernt.');
 	await expect(section.getByTestId('attachment')).toHaveCount(2);
 	expect((await api(page, 'GET', `/api/v1/absences/${ids.absence}/attachments`)).body.map((f: any) => f.name)).not.toContain('krankmeldung.png');
@@ -888,6 +892,7 @@ test('S3 upload above the threshold lands on S3Mock and downloads equal the uplo
 	expect(ui.bytes.equals(big)).toBe(true);
 	// removing it in the UI deletes the object on S3Mock
 	await row.getByRole('button', { name: 's3-gross.png entfernen' }).click();
+	await page.getByTestId('confirm-dialog').getByTestId('confirm-submit').click();
 	await expect(section.getByTestId('attachment-notice')).toHaveText('Anhang entfernt.');
 	await expect.poll(async () => (await s3Keys()).includes(created[0]), { timeout: 10_000 }).toBe(false);
 	expect((await apiDownload(page, `/api/v1/files/${bigMeta.body.id}`)).status).toBe(404);

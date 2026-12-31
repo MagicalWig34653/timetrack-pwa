@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { confirmAction } from '#lib/confirm.svelte.js';
 	import { api } from '#lib/api/client.js';
 	import type { Absence, Place, TimeWeekDay } from '#lib/api/types.js';
 	import { Alert } from '#lib/components/ui/alert/index.js';
@@ -47,6 +48,7 @@
 	}
 
 	async function removeCustom(id: string) {
+		if (!(await confirmAction({ title: t('ask.custom_day.title'), text: t('ask.custom_day.text', { name: [...info.schoolHolidays, ...info.holidays].find((d) => d.id === id)?.name ?? '' }), confirmLabel: t('ask.custom_day.action') }))) return;
 		error = '';
 		try {
 			await api.deleteCustomDay(id);
@@ -57,6 +59,7 @@
 	}
 
 	async function removeAbsence(absence: Absence) {
+		if (!(await confirmAction({ title: t('ask.absence.title'), text: t('ask.absence.text', { kind: absenceKindLabel(absence.kind), from: formatDateNumeric(absence.startDate), to: formatDateNumeric(absence.endDate) }), confirmLabel: t('ask.absence.action') }))) return;
 		error = '';
 		try {
 			await api.deleteAbsence(absence.id);
