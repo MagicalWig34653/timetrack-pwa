@@ -46,7 +46,7 @@ describe('time zone of the account (review finding 7)', () => {
 	it('follows a changed work model after invalidate()', async () => {
 		expect(await zoneStore.ensure()).toBe('Europe/Berlin');
 		zone = 'Europe/London';
-		await api.createWorkModel({ validFrom: '2026-11-01', weeklyTargetSeconds: 144000, workdays: [1, 2, 3, 4, 5] }).catch(() => undefined);
+		await api.createWorkModel({ validFrom: '2099-01-01', weeklyTargetSeconds: 144000, workdays: [1, 2, 3, 4, 5] });
 		zoneStore.invalidate();
 		expect(await zoneStore.ensure()).toBe('Europe/London');
 	});
