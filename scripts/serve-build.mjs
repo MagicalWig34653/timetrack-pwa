@@ -4,7 +4,7 @@
 // Test control (only with TEST_HOOKS=1): POST /__test/bump makes /service-worker.js differ byte-wise, i.e. a "new version".
 // POST /__test/flaky {"every": n} answers every n-th /_app/immutable/ request with 404 (mixed replicas; 0 = off).
 // POST /__test/clock {"now": "<ISO instant>"} moves the mock's clock to that instant (it keeps ticking); {"now": null}
-// restores real time, and /__test/reset does too. Pair it with Playwright's page.clock for the browser side.
+// restores real time, and /__test/reset does too unless it gets such a "now": then the mock, seed data included, is rebuilt as of that instant. Pair it with Playwright's page.clock for the browser side.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,6 +36,7 @@ let api;
 let prefixes = [];
 let resetMock = () => {};
 let clockOffsetMs = 0;
+const offsetTo = (now) => (typeof now === 'string' ? Date.parse(now) - Date.now() : 0);
 if (withMock) {
 	const { createMockApi } = await import('../mock/api.ts');
 	({ handleNodeRequest } = await import('../mock/node-handler.ts'));
@@ -50,7 +51,7 @@ if (withMock) {
 	};
 	const freshMock = () => createMockApi(mockOptions);
 	api = freshMock();
-	resetMock = () => { clockOffsetMs = 0; api = freshMock(); };
+	resetMock = (now) => { clockOffsetMs = offsetTo(now); api = freshMock(); };
 }
 
 http
@@ -71,8 +72,10 @@ http
 			return res.end();
 		}
 		if (hooks && withMock && url.pathname === '/__test/reset' && req.method === 'POST') {
+			let raw = '';
+			for await (const chunk of req) raw += chunk;
 			flakyEvery = 0;
-			resetMock();
+			resetMock(JSON.parse(raw || '{}').now);
 			res.statusCode = 204;
 			return res.end();
 		}
@@ -80,7 +83,7 @@ http
 			let raw = '';
 			for await (const chunk of req) raw += chunk;
 			const { now } = JSON.parse(raw || '{}');
-			clockOffsetMs = typeof now === 'string' ? Date.parse(now) - Date.now() : 0;
+			clockOffsetMs = offsetTo(now);
 			res.statusCode = 204;
 			return res.end();
 		}

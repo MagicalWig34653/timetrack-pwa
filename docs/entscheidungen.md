@@ -2,6 +2,11 @@
 
 Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `docs/decisions/` (kanonisch); hier nur, was die PWA allein betrifft.
 
+## 31.12.2026: Mock-Tests mit Datumsbezug laufen an einem festen Tag
+
+- **Entscheidung:** Specs, deren Ergebnis vom Kalendertag abhängt, bauen den Mock über `/__test/reset` mit `now` an einem festen Werktag auf und setzen danach zurück.
+- **Grund:** Die CI wurde an Feiertagen und zum Jahresende rot (25.12. Feiertag statt Urlaub, 28.12. Demo-Abwesenheit in der Testwoche), ohne dass sich am Code etwas geändert hatte.
+
 ## 18.12.2026: Volle Berichtsheft-Woche kompakter, Wochenkopf entwirren (Karten C49851C6, D5A01908; gebaut 26.12.)
 
 - **Entscheidung:** Gebaut sind „1 und 2“ aus dem Kurzblick: beschriftete Knöpfe neben der Zeit, leeres Wochenende in einer Zeile („+ Sa“, „+ So“ klappt beide Tage auf), kein zweites „Entwurf“, der Unterschied zur Zeiterfassung steht dabei („6:40 h weniger/mehr als im Bericht“), Lernfelder nach Zeit sortiert mit Balken (relativ zum größten). Am Handy sehen die Knöpfe 32 px hoch aus und haben 44 px Tippfläche, sonst wäre die Woche kaum kürzer. Jahr/KW-Felder und „Quellen“ bleiben offen sichtbar. Die Zeit „5:00 h“ bricht nicht mehr um (Karte 167E0AE0). Nach der Abnahme (26.12.): Die Wochenendzeile nennt die Daten, eine Woche ganz ohne Zeiten vergleicht nichts, am Handy steht der Unterschied in eigener Zeile.

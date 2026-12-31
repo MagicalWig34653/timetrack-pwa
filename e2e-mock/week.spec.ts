@@ -21,10 +21,14 @@ async function call(page: Page, method: string, path: string, body?: unknown) {
 	expect(response.status(), `${method} ${path}`).toBeLessThan(300);
 }
 
-test('overview: numbers, marks and aria labels of a past week', async ({ browser }) => {
+test('overview: numbers, marks and aria labels of a past week', async ({ browser, request }) => {
+	// Pinned "today": relative to the real date the past week can hold a seeded absence (409) or a public holiday.
+	const now = '2027-03-10T12:00:00Z';
+	expect((await request.post('/__test/reset', { data: { now } })).status()).toBe(204);
 	const { page, context } = await loginAsAdmin(browser, { viewport: { width: 1280, height: 900 } });
+	await page.clock.install({ time: Date.parse(now) });
 	// three weeks back: no seeded segments; Mon 8:00 h, Tue 7:45 h, Wed vacation, Thu sick, Fri without entries
-	const monday = mondayOf(addDays(berlinToday(), -21));
+	const monday = mondayOf(addDays(now.slice(0, 10), -21));
 	const d = (n: number) => addDays(monday, n);
 	await call(page, 'POST', '/time/segments', { kind: 'work', startedAt: `${d(0)}T07:00:00Z`, endedAt: `${d(0)}T15:00:00Z` });
 	await call(page, 'POST', '/time/segments', { kind: 'work', startedAt: `${d(1)}T07:00:00Z`, endedAt: `${d(1)}T14:45:00Z` });
@@ -50,6 +54,8 @@ test('overview: numbers, marks and aria labels of a past week', async ({ browser
 	await expect(page.getByTestId('week-day-panel').getByTestId('segment-row')).toHaveCount(1);
 	await expect(page.getByTestId('week-day-open')).toHaveAttribute('href', `/time/${d(0)}`);
 	await context.close();
+	// Back to real time and fresh seed data for the specs that follow.
+	await request.post('/__test/reset');
 });
 
 async function weekLabel(page: Page, monday: string) {

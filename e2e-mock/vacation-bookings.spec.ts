@@ -71,33 +71,27 @@ test('week and month keep the booked time visible next to the vacation mark', as
 	await context.close();
 });
 
-test('timer start on today works on a vacation day and shows the hint', async ({ browser }) => {
-	// Vacation only marks working days (mock/planning.ts dayContext, like the backend): on Saturday/Sunday "today" has no
-	// mark, so there is correctly no hint. The weekday runs cover the behaviour.
-	const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', weekday: 'short' }).format(new Date());
-	test.skip(weekday === 'Sat' || weekday === 'Sun', 'today is not a working day in the mock work model');
-	const { page, context } = await loginAsAdmin(browser, { viewport: { width: 1280, height: 1000 } });
-	const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
-	const absence = await api(page, 'POST', '/absences', { kind: 'vacation', startDate: today, endDate: today, status: 'approved' });
+test('timer start on today works on a vacation day and shows the hint', async ({ browser, request }) => {
+	// "Today" is pinned: on a weekend or public holiday vacation does not mark the day, so there would be no vacation hint.
+	const today = '2027-03-10';
+	const now = `${today}T12:00:00Z`;
+	expect((await request.post('/__test/reset', { data: { now } })).status()).toBe(204);
 	try {
+		const { page, context } = await loginAsAdmin(browser, { viewport: { width: 1280, height: 1000 } });
+		await page.clock.install({ time: Date.parse(now) });
+		await api(page, 'POST', '/absences', { kind: 'vacation', startDate: today, endDate: today, status: 'approved' });
 		await page.goto('/');
 		const start = page.getByRole('button', { name: 'Start' });
 		await expect(start).toBeEnabled();
 		await start.click();
 		await expect(page.getByRole('button', { name: 'Stopp' })).toBeVisible();
-		// on a public holiday the holiday names the day instead of the vacation
-		await expect(page.getByTestId('day-off-booking')).toHaveText(new RegExp(HINT.replace('Urlaubstag', '(Urlaubstag|Feiertag)')));
-		await page.getByRole('button', { name: 'Stopp' }).click();
-		await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
-		// clean up: cancel today's booking so later specs see an untouched today
-		const day = await api(page, 'GET', `/time/segments?from=${today}T00:00:00Z&to=${today}T23:59:59Z`);
-		for (const segment of day.items ?? day) await api(page, 'DELETE', `/time/segments/${segment.id}?reason=Test`);
+		await expect(page.getByTestId('day-off-booking')).toHaveText(HINT);
+		await context.close();
 	} finally {
-		await api(page, 'DELETE', `/absences/${absence.id}`);
+		// Back to real time and fresh seed data for the specs that follow.
+		await request.post('/__test/reset');
 	}
-	await context.close();
 });
-
 
 test('past vacation day shows plan and actual difference alongside the booking and vacation mark', async ({ browser }) => {
 	const { page, context } = await loginAsAdmin(browser, { viewport: { width: 1280, height: 1000 } });
