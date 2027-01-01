@@ -161,6 +161,37 @@ test('planner: a taken suggestion offers the request form, a removed template sh
 	await context.close();
 });
 
+test('on 1 January the planner suggests vacation and a taken suggestion opens the request form', async ({ browser, request }) => {
+	// Pinned: the default range (today until the end of next year) was longer than the server allows from January to June.
+	const now = '2027-01-01T12:00:00Z';
+	expect((await request.post('/__test/reset', { data: { now } })).status()).toBe(204);
+	try {
+		for (const [name, viewport] of viewports) {
+			for (const colorScheme of ['light', 'dark'] as const) {
+				const { page, context } = await loginAsAdmin(browser, { viewport, colorScheme });
+				await page.clock.install({ time: Date.parse(now) });
+				await uploadSynthetic(page);
+				if (dir) await page.screenshot({ path: `${dir}/newyear-template-${name}-${colorScheme}.png` });
+				await page.goto('/vacation/planner');
+				await expect(page.getByTestId('planner-budget').or(page.getByTestId('planner-error'))).toBeVisible();
+				if (dir) await page.screenshot({ path: `${dir}/newyear-planner-${name}-${colorScheme}.png` });
+				await expect(page.getByTestId('planner-budget')).toContainText('2027');
+				const card = page.locator('[data-testid="suggestion-card"][data-conflicts="no"]').first();
+				await card.getByTestId('take-over').click();
+				await card.getByTestId('take-over-confirm-button').click();
+				await expect(page.getByTestId('planner-notice')).toContainText('eingetragen');
+				await page.getByTestId('planner-request-form').first().click();
+				await expect(page.getByTestId('request-dialog').getByTestId('request-substitute')).toBeVisible();
+				if (dir) await page.screenshot({ path: `${dir}/newyear-request-${name}-${colorScheme}.png` });
+				await context.close();
+			}
+		}
+	} finally {
+		// Back to real time and fresh seed data for the specs that follow.
+		await request.post('/__test/reset');
+	}
+});
+
 test('server errors of the template endpoints show German messages (413, 415, 409)', async ({ browser }) => {
 	const { page, context } = await loginAsAdmin(browser, { viewport: viewports[1][1] });
 	await uploadSynthetic(page);
