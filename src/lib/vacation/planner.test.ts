@@ -50,6 +50,12 @@ describe('filters', () => {
 		expect(DEFAULT_MIN_EFFICIENCY).toBe(2);
 	});
 
+	it('stays within the 18 months in the first half of a year', () => {
+		for (const today of ['2027-01-01', '2027-06-29', '2027-06-30', '2027-07-01', '2028-02-29']) expect(filtersValid(defaultFilters(today))).toBe(true);
+		expect(defaultFilters('2027-01-01').to).toBe('2028-07-01');
+		expect(defaultFilters('2027-07-01').to).toBe('2028-12-31');
+	});
+
 	it('accepts at most 18 months and rejects reversed or invalid ranges', () => {
 		expect(rangeValid('2026-10-19', '2027-12-31')).toBe(true);
 		expect(rangeValid('2026-01-01', '2027-07-01')).toBe(true);

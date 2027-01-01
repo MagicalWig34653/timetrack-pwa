@@ -85,3 +85,8 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** Löschen, Widerrufen und Abschalten fragen über `confirmAction` (`src/lib/confirm.svelte.ts`) mit einem Knopf, der die Tat nennt; kein `window.confirm` dafür. Ladefehler zeigen `LoadError` („Erneut versuchen“ lädt die Seite neu, ohne Neustart der App), Ladezeiten `Skeleton`; vor dem Start der App steht eine Platzhalterform (`static/boot.css`, weil die CSP des Backends keine Inline-Skripte erlaubt). Leere-Meldungen nur nach erfolgreichem Laden. Der Handy-Monat im Kalender nennt Einträge mit Kurzwort statt Farbpunkt.
 - **Grund:** HIG-Prüfung: ein Blocker und sechs hohe Befunde. Ein gemeinsamer Weg je Zweck statt Einzellösungen je Seite; Rückfrage statt Rückgängig, weil die Schnittstelle gelöschte Einträge nicht wiederherstellt.
+
+## 01.01.2027: Standardzeitraum der Urlaubsplanung höchstens 18 Monate (Karte FB299390)
+
+- **Entscheidung:** `defaultFilters` (`src/lib/vacation/planner.ts`) nimmt das Ende des Folgejahres, aber nie mehr als 18 Monate ab heute.
+- **Grund:** Von Januar bis Juni war „bis Ende nächsten Jahres“ länger, als der Server erlaubt; die Seite zeigte nur einen Fehler.

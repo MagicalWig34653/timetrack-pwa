@@ -20,15 +20,20 @@ export interface PlannerFilters {
 }
 
 export function defaultFilters(today: string): PlannerFilters {
-	return { from: today, to: `${Number(today.slice(0, 4)) + 1}-12-31`, maxVacationDays: 10, minDaysOff: 4, minEfficiency: DEFAULT_MIN_EFFICIENCY, count: 10 };
+	// Until the end of next year, but never beyond the 18 months the server allows (which matters from January to June).
+	const endOfNextYear = `${Number(today.slice(0, 4)) + 1}-12-31`;
+	const latest = addMonthsKeepDay(today, MAX_RANGE_MONTHS);
+	return { from: today, to: endOfNextYear < latest ? endOfNextYear : latest, maxVacationDays: 10, minDaysOff: 4, minEfficiency: DEFAULT_MIN_EFFICIENCY, count: 10 };
 }
 
 const intIn = (value: unknown, min: number, max: number): value is number => typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 
+const MAX_RANGE_MONTHS = 18;
+
 /** Backend rule: at most 18 months, `to` not before `from`. */
 export function rangeValid(from: string, to: string): boolean {
 	if (!isValidDate(from) || !isValidDate(to) || to < from) return false;
-	return to <= addMonthsKeepDay(from, 18);
+	return to <= addMonthsKeepDay(from, MAX_RANGE_MONTHS);
 }
 
 function addMonthsKeepDay(date: string, months: number): string {
