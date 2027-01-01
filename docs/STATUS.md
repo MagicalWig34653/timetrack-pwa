@@ -1,3 +1,5 @@
+**KURZBLICK BERICHTSHEFT, NACHFORDERUNG (01.01.2027, Karte C49851C6, f-07a2dd0b):** Nur angesehen, kein Code. Volle Woche am Handy und Rechner lesbar (Stand `4eee99f`, Attrappe, Test-VM); die Umbrüche aus 167E0AE0 sind weg. Bericht und Karteneinträge liegen im Orchestrator (`runtime/pflege/kurzblick-berichtsheft-2027010*`).
+
 **BERICHTSHEFT KOMPAKT (26.12.2026, Branch brain/timetrack-reportbook-d5a01908-1226, Karten D5A01908 und 167E0AE0):** Knöpfe neben der Zeit, leeres Wochenende in einer Zeile, ein Status, Unterschied zur Zeiterfassung genannt, Balken je Lernfeld. Unit-Tests `reports-pages.test.ts`, E2E und Bilder `e2e-mock/reports-layout.spec.ts` (`SCREENSHOT_DIR`). Entscheidung: `docs/entscheidungen.md`. Kein Deploy.
 
 **HIG-HOCH (25.12.2026, Branch brain/hig-high-7dc6c5e0-1225, Karte 7DC6C5E0):** Rückfrage vor Löschen/Widerrufen/Abschalten, Ladeformen, Ladefehler mit „Erneut versuchen“, Zeiterfassung am Handy oben, Handy-Kalender mit Kurzwörtern, Entwicklertexte weg. Details: [HIG-HIGH](handoffs/HIG-HIGH.md), Entscheidung: `docs/entscheidungen.md`. Kein Deploy.
