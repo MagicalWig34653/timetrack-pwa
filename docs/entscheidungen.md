@@ -90,3 +90,9 @@ Kurze Entscheidungen dieses Repos. Übergreifende ADRs liegen im Backend unter `
 
 - **Entscheidung:** `defaultFilters` (`src/lib/vacation/planner.ts`) nimmt das Ende des Folgejahres, aber nie mehr als 18 Monate ab heute.
 - **Grund:** Von Januar bis Juni war „bis Ende nächsten Jahres“ länger, als der Server erlaubt; die Seite zeigte nur einen Fehler.
+
+## 02.01.2027: Ein Build der App für alle Image-Architekturen (Karte D0997EE2)
+
+- **Entscheidung:** Kein Umbau in diesem Repo, nur ein Hinweis in `scripts/build-info.ts`. Das Backend (`docker.yml`) baut die App einmal je Lauf und gibt beiden Architekturen dieselben Dateien; die CI dort vergleicht sie.
+- **Grund:** Das Baudatum steckt in den Skripten (ohne Revision erkennt die App daran eine neue Fassung); getrennte Bauten ergaben verschiedene Dateinamen.
+
