@@ -11,6 +11,8 @@ export interface BuildInfo {
 /**
  * `PWA_VERSION` (Docker build: tag without "v" or "main") wins over package.json; `PWA_REVISION` (Docker build: the PWA
  * checkout has no .git) wins over `git rev-parse HEAD`; `PWA_BUILD_DATE` over the current time. Unknown values stay "unknown".
+ * The build date is part of the scripts, so every build gives other file names: images of several architectures must take
+ * the files of one build (backend repository, job `pwa` in `.github/workflows/docker.yml`), never build the app twice.
  */
 export function resolveBuildInfo(env: Record<string, string | undefined> = process.env, now: () => Date = () => new Date()): BuildInfo {
 	const clean = (value: string | undefined) => value?.trim() || undefined;
